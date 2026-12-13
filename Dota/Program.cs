@@ -62,22 +62,33 @@ app.MapGet("/api/v1/resolve", async (string input, CancellationToken ct) =>
     if (string.IsNullOrWhiteSpace(input))
         return Results.BadRequest(new { error = "Пустой ввод" });
 
-    // 1) Если уже SteamID64 (17 цифр, начинается с 7656) — возвращаем как есть
-    var mNum = Regex.Match(input, @"(7656\d{13})");
+    // 1) Нормализация входной строки
+    var clean = input.Trim().TrimEnd('/').Trim('"', '\'', ' ');
+
+    // 2) Если уже SteamID64 (17 цифр, начинается с 7656) — возвращаем как есть
+    var mNum = Regex.Match(clean, @"(7656\d{13})");
     if (mNum.Success)
         return Results.Ok(new { steamId64 = mNum.Groups[1].Value });
 
-    // 2) Иначе ищем vanity-ник в ссылке
-    var mVanity = Regex.Match(input, @"(?:/id/|/profiles/)([A-Za-z0-9_.]{2,})");
+    // 3) Иначе ищем vanity-ник в ссылке
+    var mVanity = Regex.Match(clean, @"(?:/id/|/profiles/)([A-Za-z0-9_.]{2,})");
     if (!mVanity.Success)
         return Results.BadRequest(new { error = "Не распознана ссылка. Формат: /id/ник или /profiles/76561198..." });
 
-    Console.WriteLine($"[resolve] Пытаемся резолвить: {mVanity.Groups[1].Value}");
+    var vanity = mVanity.Groups[1].Value;
+    Console.WriteLine($"[resolve] Пытаемся резолвить: {vanity} из '{clean}'");
 
-    // 3) Пробуем steamid.xyz
+    // 4) Пробуем steamid.xyz — передаём URL как есть (без кодирования)
     try
     {
-        var url = $"https://steamid.xyz/{Uri.EscapeDataString(input)}";
+        // Убеждаемся, что в clean есть протокол
+        if (!clean.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+            clean = "https://" + clean.TrimStart('/');
+
+        // Убираем trailing slash (главный фикс!)
+        clean = clean.TrimEnd('/');
+
+        var url = $"https://steamid.xyz/{clean}";
         Console.WriteLine($"[resolve] Запрос к: {url}");
 
         using var req = new HttpRequestMessage(HttpMethod.Get, url);
@@ -85,16 +96,18 @@ app.MapGet("/api/v1/resolve", async (string input, CancellationToken ct) =>
         req.Headers.Add("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8");
         req.Headers.Add("Accept-Language", "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7");
 
-        using var resp = await httpClient.SendAsync(req, ct);
+        using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeoutCts.CancelAfter(TimeSpan.FromSeconds(45));
+
+        using var resp = await httpClient.SendAsync(req, timeoutCts.Token);
         Console.WriteLine($"[resolve] Ответ: {(int)resp.StatusCode} {resp.StatusCode}");
 
         if (resp.IsSuccessStatusCode)
         {
-            var html = await resp.Content.ReadAsStringAsync(ct);
+            var html = await resp.Content.ReadAsStringAsync(timeoutCts.Token);
             Console.WriteLine($"[resolve] Получено HTML: {html.Length} символов");
 
-            // Ищем SteamID64 в разных местах HTML
-            // Вариант 1: в meta description
+            // Ищем SteamID64 в meta description
             var mMeta = Regex.Match(html, @"content=""[^""]*7656\d{13}[^""]*""");
             if (mMeta.Success)
             {
@@ -106,7 +119,7 @@ app.MapGet("/api/v1/resolve", async (string input, CancellationToken ct) =>
                 }
             }
 
-            // Вариант 2: в title
+            // Ищем в title
             var mTitle = Regex.Match(html, @"<title>[^<]*7656\d{13}[^<]*</title>");
             if (mTitle.Success)
             {
@@ -118,7 +131,7 @@ app.MapGet("/api/v1/resolve", async (string input, CancellationToken ct) =>
                 }
             }
 
-            // Вариант 3: просто ищем первое вхождение 7656XXXXXXXXXXXXXXX
+            // Ищем просто первое вхождение
             var mSid = Regex.Match(html, @"7656\d{13}");
             if (mSid.Success)
             {
@@ -134,6 +147,11 @@ app.MapGet("/api/v1/resolve", async (string input, CancellationToken ct) =>
             Console.WriteLine($"[resolve] steamid.xyz вернул ошибку: {(int)resp.StatusCode}");
             return Results.Problem(detail: $"steamid.xyz вернул {(int)resp.StatusCode}. Попробуйте напрямую steamid.xyz", statusCode: 502);
         }
+    }
+    catch (OperationCanceledException)
+    {
+        Console.WriteLine($"[resolve] Таймаут запроса к steamid.xyz");
+        return Results.Problem(detail: "steamid.xyz не ответил вовремя. Попробуйте ещё раз или узнайте ID на https://steamid.xyz", statusCode: 504);
     }
     catch (Exception ex)
     {
