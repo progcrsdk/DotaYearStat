@@ -15,73 +15,17 @@ public class OpenDotaService
     private static readonly SemaphoreSlim HeroLock = new(1, 1);
 
     private static readonly Dictionary<int, string> RoleNames = new()
-    {
-        [1] = "Safe Lane",
-        [2] = "Mid Lane",
-        [3] = "Off Lane",
-        [4] = "Soft Support",
-        [5] = "Hard Support"
-    };
-    private static long GetLong(JsonElement e, string p) =>
-    e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt64() : 0;
+    { [1] = "Safe Lane", [2] = "Mid Lane", [3] = "Off Lane", [4] = "Soft Support", [5] = "Hard Support" };
 
-    private const string Project =
-        "hero_id,duration,kills,deaths,assists,player_slot,radiant_win,start_time";
+    // 4 категории для трендов (как у STRATZ)
+    private static readonly Dictionary<int, string> LaneNames4 = new()
+    { [1] = "Safe Lane", [2] = "Mid Lane", [3] = "Off Lane", [4] = "Support" };
 
     public OpenDotaService(HttpClient httpClient, ILogger<OpenDotaService> logger, HeroCacheService heroCache)
     {
         _httpClient = httpClient;
         _logger = logger;
         _heroCache = heroCache;
-    }
-
-    private async Task LoadTopPeers(PlayerStatsDto r, long accountId, int days)
-    {
-        var peersResp = await GetJson($"players/{accountId}/peers?date={days}");
-        if (!peersResp.HasValue || peersResp.Value.ValueKind != JsonValueKind.Array) return;
-
-        // Берём топ-5 по количеству совместных игр
-        var topPeers = peersResp.Value.EnumerateArray()
-            .OrderByDescending(p => GetInt(p, "with_games"))
-            .Take(5)
-            .ToList();
-
-        // Параллельно тянем инфу о каждом игроке
-        var tasks = topPeers.Select(async p =>
-        {
-            var peerId = GetLong(p, "account_id");
-            var games = GetInt(p, "with_games");
-            var wins = GetInt(p, "with_win");
-
-            string name = "Unknown";
-            string? avatar = null;
-            try
-            {
-                var infoResp = await _httpClient.GetAsync($"players/{peerId}");
-                if (infoResp.IsSuccessStatusCode)
-                {
-                    var info = await infoResp.Content.ReadFromJsonAsync<JsonElement>();
-                    if (info.TryGetProperty("profile", out var prof))
-                    {
-                        if (prof.TryGetProperty("personaname", out var n)) name = n.GetString() ?? "Unknown";
-                        if (prof.TryGetProperty("avatarfull", out var a)) avatar = a.GetString();
-                    }
-                }
-            }
-            catch { /* не критично */ }
-
-            return new PeerStatsDto
-            {
-                AccountId = peerId,
-                PersonaName = name,
-                AvatarUrl = avatar,
-                Games = games,
-                Wins = wins,
-                Winrate = games > 0 ? Math.Round((double)wins / games * 100, 1) : 0
-            };
-        });
-
-        r.TopPeers = (await Task.WhenAll(tasks)).ToList();
     }
 
     public async Task<PlayerStatsDto> GetPlayerStatsAsync(string steamId64, int year)
@@ -106,7 +50,16 @@ public class OpenDotaService
 
         var days = Math.Max(1, (int)(DateTime.UtcNow.Date - new DateTime(year, 1, 1).Date).TotalDays + 1);
 
-        var wl = await GetJson($"players/{accountId}/wl?date={days}");
+        var wlTask = GetJson($"players/{accountId}/wl?date={days}");
+        var totalsTask = GetJson($"players/{accountId}/totals?date={days}");
+        var heroesTask = GetJson($"players/{accountId}/heroes?date={days}");
+        var allTimeTask = GetJson($"players/{accountId}/heroes");
+        var countsTask = GetJson($"players/{accountId}/counts?date={days}");
+        var lwTask = LongestMatch(accountId, days, 1);
+        var llTask = LongestMatch(accountId, days, 0);
+        await Task.WhenAll(wlTask, totalsTask, heroesTask, allTimeTask, countsTask, lwTask, llTask);
+
+        var wl = wlTask.Result;
         if (wl.HasValue)
         {
             r.Wins = GetInt(wl.Value, "win");
@@ -116,7 +69,10 @@ public class OpenDotaService
         }
         if (r.TotalMatches == 0) return r;
 
-        var totals = await GetJson($"players/{accountId}/totals?date={days}");
+        r.LongestWin = lwTask.Result;
+        r.LongestLoss = llTask.Result;
+
+        var totals = totalsTask.Result;
         if (totals.HasValue)
         {
             double k = 0, d = 0, a = 0, gpm = 0, xpm = 0, lh = 0, hd = 0, td = 0;
@@ -142,129 +98,189 @@ public class OpenDotaService
             r.AvgLastHits = Math.Round(lh, 1); r.AvgHeroDamage = Math.Round(hd, 0); r.AvgTowerDamage = Math.Round(td, 0);
         }
 
-        var heroes = await GetJson($"players/{accountId}/heroes?date={days}");
+        var map = await GetHeroMap();
+
+        var heroes = heroesTask.Result;
         if (heroes.HasValue)
         {
-            var map = await GetHeroMap();
             var played = heroes.Value.EnumerateArray().Where(h => GetInt(h, "games") > 0).ToList();
             r.UniqueHeroes = played.Count;
-            r.TopHeroes = played
-                .OrderByDescending(h => GetInt(h, "games"))
-                .Take(5)
-                .Select(h =>
-                {
-                    var id = GetInt(h, "hero_id");
-                    var games = GetInt(h, "games");
-                    var wins = GetInt(h, "win");
-                    var meta = map.GetValueOrDefault(id, new HeroInfo { Name = "Unknown", ImgPath = "", PrimaryAttr = "all" });
-                    return new HeroStatsDto
-                    {
-                        HeroId = id,
-                        HeroName = meta.Name,
-                        HeroImage = $"/api/v1/hero-image/{id}",
-                        PrimaryAttr = meta.PrimaryAttr,
-                        Games = games,
-                        Wins = wins,
-                        Winrate = Math.Round((double)wins / games * 100, 1)
-                    };
-                }).ToList();
+            r.TopHeroes = played.OrderByDescending(h => GetInt(h, "games")).Take(5)
+                .Select(h => BuildHeroStats(h, map)).ToList();
         }
 
-        var counts = await GetJson($"players/{accountId}/counts?date={days}");
+        var allTime = allTimeTask.Result;
+        if (allTime.HasValue)
+            r.AllTimeTopHeroes = allTime.Value.EnumerateArray().Where(h => GetInt(h, "games") > 0)
+                .OrderByDescending(h => GetInt(h, "games")).Take(5).Select(h => BuildHeroStats(h, map)).ToList();
+
+        var counts = countsTask.Result;
         if (counts.HasValue && counts.Value.TryGetProperty("lane_role", out var lr) && lr.ValueKind == JsonValueKind.Object)
         {
-            int bestRole = 0, bestGames = 0, totalRoleGames = 0;
-            var shares = new List<RoleShareDto>();
+            int bestRole = 0, bestGames = 0, total = 0; var shares = new List<RoleShareDto>();
             foreach (var prop in lr.EnumerateObject())
             {
                 if (!int.TryParse(prop.Name, out var role) || role < 1 || role > 5) continue;
                 var games = prop.Value.TryGetProperty("games", out var g) && g.ValueKind == JsonValueKind.Number ? g.GetInt32() : 0;
-                totalRoleGames += games;
-                shares.Add(new RoleShareDto { Role = RoleNames[role], Games = games });
+                total += games; shares.Add(new RoleShareDto { Role = RoleNames[role], Games = games });
                 if (games > bestGames) { bestRole = role; bestGames = games; }
             }
             r.FavoriteRole = RoleNames.GetValueOrDefault(bestRole);
-            foreach (var s in shares) s.Share = totalRoleGames > 0 ? Math.Round((double)s.Games / totalRoleGames * 100, 1) : 0;
+            foreach (var s in shares) s.Share = total > 0 ? Math.Round((double)s.Games / total * 100, 1) : 0;
             r.RoleShares = shares.OrderByDescending(s => s.Games).ToList();
         }
 
-        r.LongestWin = await LongestMatch(accountId, days, 1);
-        r.LongestLoss = await LongestMatch(accountId, days, 0);
-
-        if (r.AvgKda == 0 && r.TopHeroes.Count == 0)
-            await FallbackFromMatches(r, accountId, days);
-
+        if (r.AvgKda == 0 && r.TopHeroes.Count == 0) await FallbackFromMatches(r, accountId, days);
         r.Activity = await GetActivity(accountId, days, year);
         r.Achievements = BuildAchievements(r);
+        await LoadTopPeers(r, accountId, days);
+        return r;
+    }
 
-        // All-time топ героев (тот же endpoint, но БЕЗ date)
-        var allTimeHeroes = await GetJson($"players/{accountId}/heroes");
-        if (allTimeHeroes.HasValue)
+    private HeroStatsDto BuildHeroStats(JsonElement h, Dictionary<int, HeroInfo> map)
+    {
+        var id = GetInt(h, "hero_id"); var games = GetInt(h, "games"); var wins = GetInt(h, "win");
+        var meta = map.GetValueOrDefault(id, new HeroInfo { Name = "Unknown", ImgPath = "", PrimaryAttr = "all" });
+        return new HeroStatsDto
         {
-            var map = await GetHeroMap();
-            r.AllTimeTopHeroes = allTimeHeroes.Value.EnumerateArray()
-                .Where(h => GetInt(h, "games") > 0)
-                .OrderByDescending(h => GetInt(h, "games"))
-                .Take(5)
-                .Select(h =>
-                {
-                    var id = GetInt(h, "hero_id");
-                    var games = GetInt(h, "games");
-                    var wins = GetInt(h, "win");
-                    var meta = map.GetValueOrDefault(id, new HeroInfo { Name = "Unknown", ImgPath = "", PrimaryAttr = "all" });
-                    return new HeroStatsDto
-                    {
-                        HeroId = id,
-                        HeroName = meta.Name,
-                        HeroImage = $"/api/v1/hero-image/{id}",
-                        PrimaryAttr = meta.PrimaryAttr,
-                        Games = games,
-                        Wins = wins,
-                        Winrate = Math.Round((double)wins / games * 100, 1)
-                    };
-                }).ToList();
+            HeroId = id,
+            HeroName = meta.Name,
+            HeroImage = $"/api/v1/hero-image/{id}",
+            PrimaryAttr = meta.PrimaryAttr,
+            Games = games,
+            Wins = wins,
+            Winrate = games > 0 ? Math.Round((double)wins / games * 100, 1) : 0
+        };
+    }
+
+    // ===== ТРЕНДЫ: роль предсказываем по герою (lane_role есть только в parsed-матчах) =====
+    public async Task<TrendDto> GetTrendsAsync(long accountId, int limit)
+    {
+        var arr = await GetJson($"players/{accountId}/matches?limit={limit}");
+        var result = new TrendDto { Limit = limit };
+        if (!arr.HasValue || arr.Value.ValueKind != JsonValueKind.Array) return result;
+
+        var map = await GetHeroMap();
+
+        var heroAgg = new Dictionary<int, (int games, int wins)>();
+        var roleAgg = new Dictionary<int, (int games, int wins)>();
+        int[] laneCount = new int[5]; // 1..4
+        int totalW = 0, totalL = 0, partyW = 0, partyT = 0, normalW = 0, normalT = 0, abandons = 0;
+        var matches = new List<TrendMatchDto>();
+
+        foreach (var m in arr.Value.EnumerateArray())
+        {
+            var heroId = GetInt(m, "hero_id");
+            var matchId = GetLong(m, "match_id");
+            var slot = GetInt(m, "player_slot");
+            var radiantWin = GetBool(m, "radiant_win");
+            var won = (slot < 128) == radiantWin;
+            var gameMode = GetInt(m, "game_mode");
+            var lobbyType = GetInt(m, "lobby_type");
+            var partySize = GetInt(m, "party_size");
+            if (gameMode == 0) { abandons++; continue; }
+
+            int lane = PredictLane(heroId, map); // 1..4
+
+            matches.Add(new TrendMatchDto { MatchId = matchId, Won = won, HeroId = heroId, LaneRole = lane, PartySize = partySize, GameMode = gameMode });
+            if (won) totalW++; else totalL++;
+
+            if (heroId > 0) { if (!heroAgg.TryGetValue(heroId, out var h)) h = (0, 0); heroAgg[heroId] = (h.games + 1, h.wins + (won ? 1 : 0)); }
+            if (lane >= 1 && lane <= 4) { if (!roleAgg.TryGetValue(lane, out var rg)) rg = (0, 0); roleAgg[lane] = (rg.games + 1, rg.wins + (won ? 1 : 0)); laneCount[lane]++; }
+            if (lobbyType == 7) { partyT++; if (won) partyW++; }
+            if (gameMode == 22) { normalT++; if (won) normalW++; }
         }
 
-        // Топ союзники
-        await LoadTopPeers(r, accountId, days);
+        result.Winrate = totalW + totalL > 0 ? Math.Round((double)totalW / (totalW + totalL) * 100, 1) : 0;
+        result.Abandons = abandons;
+        result.PartyWinrate = partyT > 0 ? Math.Round((double)partyW / partyT * 100, 1) : 0;
+        result.NormalWinrate = normalT > 0 ? Math.Round((double)normalW / normalT * 100, 1) : 0;
+        result.LaneSafe = laneCount[1]; result.LaneMid = laneCount[2]; result.LaneOff = laneCount[3]; result.LaneSupport = laneCount[4];
 
-        return r;
+        result.Heroes = heroAgg.OrderByDescending(x => x.Value.games).Select(x => {
+            var meta = map.GetValueOrDefault(x.Key, new HeroInfo { Name = "Unknown", ImgPath = "" });
+            return new TrendHeroDto
+            {
+                HeroId = x.Key,
+                HeroName = meta.Name,
+                HeroIcon = $"https://cdn.stratz.com/images/dota2/heroes/{GetHeroShortName(meta.ImgPath)}_icon.png",
+                Games = x.Value.games,
+                Wins = x.Value.wins,
+                Winrate = x.Value.games > 0 ? Math.Round((double)x.Value.wins / x.Value.games * 100, 1) : 0
+            };
+        }).ToList();
+
+        result.Roles = roleAgg.OrderByDescending(x => x.Value.games).Select(x => new TrendRoleDto
+        {
+            Role = LaneNames4.GetValueOrDefault(x.Key, "Support"),
+            Games = x.Value.games,
+            Wins = x.Value.wins,
+            Winrate = x.Value.games > 0 ? Math.Round((double)x.Value.wins / x.Value.games * 100, 1) : 0
+        }).ToList();
+
+        result.Matches = matches;
+        return result;
+    }
+
+    private int PredictLane(int heroId, Dictionary<int, HeroInfo> map)
+    {
+        if (!map.TryGetValue(heroId, out var meta) || meta.Roles.Count == 0) return 1;
+        var roles = meta.Roles.Select(r => r.ToLowerInvariant()).ToHashSet();
+        if (roles.Contains("support")) return 4;
+        if (roles.Contains("carry")) return 1;
+        if (roles.Contains("initiator") || roles.Contains("durable")) return 3;
+        if (roles.Contains("nuker")) return 2;
+        if (roles.Contains("escape")) return 2;
+        return 1;
+    }
+
+    private string GetHeroShortName(string imgPath)
+    {
+        if (string.IsNullOrEmpty(imgPath)) return "unknown";
+        return imgPath.Split('/').Last().Split('?').First().Replace(".png", "");
     }
 
     private void MapRank(PlayerStatsDto r)
     {
-        if (r.RankTier is not int t || t <= 0)
+        if (r.RankTier is not int t || t < 10)
         {
             r.RankName = "Unranked";
             r.RankIndex = 0;
             r.RankStars = 0;
             r.IsImmortal = false;
+            r.RankColor = "#6b7280";
             return;
         }
-        var (name, idx) = t switch
+
+        // Правильная формула: ранг = floor(rank_tier / 10), звезда = floor((rank_tier % 10) / 2) + 1
+        var rankIndex = Math.Min(8, t / 10);
+        var star = t < 80 ? Math.Min(5, (t % 10) / 2 + 1) : 0;
+        var isImmortal = t >= 80;
+
+        var (name, color) = rankIndex switch
         {
-            <= 10 => ("Herald", 1),
-            <= 20 => ("Guardian", 2),
-            <= 30 => ("Crusader", 3),
-            <= 40 => ("Archon", 4),
-            <= 50 => ("Legend", 5),
-            <= 60 => ("Ancient", 6),
-            <= 70 => ("Divine", 7),
-            _ => ("Immortal", 8),
+            1 => ("Herald", "#9b2c2c"),
+            2 => ("Guardian", "#2c5282"),
+            3 => ("Crusader", "#276749"),
+            4 => ("Archon", "#2b6cb0"),
+            5 => ("Legend", "#6b46c1"),
+            6 => ("Ancient", "#97266d"),
+            7 => ("Divine", "#d69e2e"),
+            8 => ("Immortal", "#e53e3e"),
+            _ => ("Unranked", "#6b7280")
         };
+
         r.RankName = name;
-        r.RankIndex = idx;
-        r.IsImmortal = t >= 71;
-        r.RankDivision = r.IsImmortal ? 0 : ((t - 1) % 10) / 2 + 1;
-        r.RankStars = r.IsImmortal ? 0 : ((t - 1) % 10) / 2 + 1;
+        r.RankIndex = rankIndex;
+        r.RankColor = color;
+        r.IsImmortal = isImmortal;
+        r.RankStars = star;
     }
 
     private List<AchievementDto> BuildAchievements(PlayerStatsDto r)
     {
         var list = new List<AchievementDto>();
-        void Add(string icon, string title, string desc, string color) =>
-            list.Add(new AchievementDto { Icon = icon, Title = title, Description = desc, Color = color });
-
+        void Add(string ic, string t, string d, string c) => list.Add(new AchievementDto { Icon = ic, Title = t, Description = d, Color = c });
         if (r.AvgAssists >= 8) Add("🧠", "Душа команды", $"В среднем {r.AvgAssists} ассистов за игру — ты держишь тиммейтов на плаву.", "#38bdf8");
         if (r.AvgKills >= 10) Add("⚔️", "Палач", $"{r.AvgKills} убийств в среднем — ты живёшь ради фрагов.", "#ef4444");
         if (r.AvgDeaths > 0 && r.AvgDeaths <= 5) Add("🛡️", "Скала", $"Всего {r.AvgDeaths} смертей за игру — тебя почти не убить.", "#22c55e");
@@ -276,7 +292,6 @@ public class OpenDotaService
         if (r.AvgTowerDamage >= 3000) Add("🏰", "Осадный мастер", $"{r.AvgTowerDamage:N0} урона по башням за игру.", "#f97316");
         if (r.Winrate >= 60) Add("🔥", "Победная волна", $"Винрейт {r.Winrate:F1}% — ты в этом году тащил.", "#ec4899");
         if (r.TotalMatches >= 300) Add("🎯", "Затворник", $"{r.TotalMatches} матчей за год — ты почти не вылезал из Доты.", "#6366f1");
-
         if (list.Count == 0) Add("🌱", "Начинающий герой", "Хорошее начало года — впереди ещё много свершений!", "#94a3b8");
         return list;
     }
@@ -286,55 +301,59 @@ public class OpenDotaService
         var arr = await GetJson($"players/{accountId}/matches?date={days}&project=start_time");
         var byDate = new Dictionary<string, int>();
         if (arr.HasValue && arr.Value.ValueKind == JsonValueKind.Array)
-        {
             foreach (var m in arr.Value.EnumerateArray())
             {
                 if (!m.TryGetProperty("start_time", out var st) || st.ValueKind != JsonValueKind.Number) continue;
                 var d = DateTimeOffset.FromUnixTimeSeconds(st.GetInt64()).UtcDateTime.Date;
-                if (d.Year != year) continue;
-                var key = d.ToString("yyyy-MM-dd");
-                byDate[key] = byDate.GetValueOrDefault(key) + 1;
+                if (d.Year != year) continue; var key = d.ToString("yyyy-MM-dd"); byDate[key] = byDate.GetValueOrDefault(key) + 1;
             }
-        }
-        var result = new List<ActivityDayDto>();
-        var today = DateTime.UtcNow.Date;
+        var res = new List<ActivityDayDto>(); var today = DateTime.UtcNow.Date;
         for (var d = new DateTime(year, 1, 1); d <= today; d = d.AddDays(1))
-            result.Add(new ActivityDayDto { Date = d.ToString("yyyy-MM-dd"), Count = byDate.GetValueOrDefault(d.ToString("yyyy-MM-dd")) });
-        return result;
+            res.Add(new ActivityDayDto { Date = d.ToString("yyyy-MM-dd"), Count = byDate.GetValueOrDefault(d.ToString("yyyy-MM-dd")) });
+        return res;
+    }
+
+    private async Task LoadTopPeers(PlayerStatsDto r, long accountId, int days)
+    {
+        var peersResp = await GetJson($"players/{accountId}/peers?date={days}");
+        if (!peersResp.HasValue || peersResp.Value.ValueKind != JsonValueKind.Array) return;
+        var topPeers = peersResp.Value.EnumerateArray().OrderByDescending(p => GetInt(p, "with_games")).Take(5).ToList();
+        var tasks = topPeers.Select(async p => {
+            var peerId = GetLong(p, "account_id"); var games = GetInt(p, "with_games"); var wins = GetInt(p, "with_win");
+            string name = "Unknown"; string? avatar = null;
+            try
+            {
+                var ir = await _httpClient.GetAsync($"players/{peerId}");
+                if (ir.IsSuccessStatusCode)
+                {
+                    var i = await ir.Content.ReadFromJsonAsync<JsonElement>();
+                    if (i.TryGetProperty("profile", out var pr)) { if (pr.TryGetProperty("personaname", out var n)) name = n.GetString() ?? "Unknown"; if (pr.TryGetProperty("avatarfull", out var a)) avatar = a.GetString(); }
+                }
+            }
+            catch { }
+            return new PeerStatsDto { AccountId = peerId, PersonaName = name, AvatarUrl = avatar, Games = games, Wins = wins, Winrate = games > 0 ? Math.Round((double)wins / games * 100, 1) : 0 };
+        });
+        r.TopPeers = (await Task.WhenAll(tasks)).ToList();
     }
 
     private async Task FallbackFromMatches(PlayerStatsDto r, long accountId, int days)
     {
-        var arr = await GetJson($"players/{accountId}/matches?date={days}&project={Project}");
+        var arr = await GetJson($"players/{accountId}/matches?date={days}&project=hero_id,player_slot,radiant_win,kills,deaths,assists");
         if (!arr.HasValue || arr.Value.ValueKind != JsonValueKind.Array) return;
-        double k = 0, d = 0, a = 0; int n = 0;
-        var heroGroups = new Dictionary<int, HeroAgg>();
+        double k = 0, d = 0, a = 0; int n = 0; var hg = new Dictionary<int, (int g, int w)>();
         foreach (var m in arr.Value.EnumerateArray())
         {
             k += GetInt(m, "kills"); d += GetInt(m, "deaths"); a += GetInt(m, "assists"); n++;
-            var hid = GetInt(m, "hero_id");
-            var won = (GetInt(m, "player_slot") < 128) == GetBool(m, "radiant_win");
-            if (!heroGroups.TryGetValue(hid, out var cur)) { cur = new HeroAgg(); heroGroups[hid] = cur; }
-            cur.Games++; if (won) cur.Wins++;
+            var hid = GetInt(m, "hero_id"); var won = (GetInt(m, "player_slot") < 128) == GetBool(m, "radiant_win");
+            if (!hg.TryGetValue(hid, out var cur)) cur = (0, 0); hg[hid] = (cur.g + 1, cur.w + (won ? 1 : 0));
         }
-        if (n == 0) return;
-        r.UniqueHeroes = heroGroups.Count;
+        if (n == 0) return; r.UniqueHeroes = hg.Count;
         r.AvgKills = Math.Round(k / n, 2); r.AvgDeaths = Math.Round(d / n, 2); r.AvgAssists = Math.Round(a / n, 2);
         r.AvgKda = Math.Round(d / n > 0 ? (k / n + a / n) / (d / n) : k / n + a / n, 2);
         var map = await GetHeroMap();
-        r.TopHeroes = heroGroups.OrderByDescending(x => x.Value.Games).Take(5).Select(x =>
-        {
+        r.TopHeroes = hg.OrderByDescending(x => x.Value.g).Take(5).Select(x => {
             var meta = map.GetValueOrDefault(x.Key, new HeroInfo { Name = "Unknown", ImgPath = "", PrimaryAttr = "all" });
-            return new HeroStatsDto
-            {
-                HeroId = x.Key,
-                HeroName = meta.Name,
-                HeroImage = $"/api/v1/hero-image/{x.Key}",
-                PrimaryAttr = meta.PrimaryAttr,
-                Games = x.Value.Games,
-                Wins = x.Value.Wins,
-                Winrate = Math.Round((double)x.Value.Wins / x.Value.Games * 100, 1)
-            };
+            return new HeroStatsDto { HeroId = x.Key, HeroName = meta.Name, HeroImage = $"/api/v1/hero-image/{x.Key}", PrimaryAttr = meta.PrimaryAttr, Games = x.Value.g, Wins = x.Value.w, Winrate = Math.Round((double)x.Value.w / x.Value.g * 100, 1) };
         }).ToList();
     }
 
@@ -343,8 +362,7 @@ public class OpenDotaService
         var arr = await GetJson($"players/{accountId}/matches?date={days}&win={win}&sort=duration&limit=1&project=duration");
         if (arr.HasValue && arr.Value.ValueKind == JsonValueKind.Array)
             foreach (var m in arr.Value.EnumerateArray())
-                if (m.TryGetProperty("duration", out var dur) && dur.ValueKind == JsonValueKind.Number)
-                    return dur.GetInt64();
+                if (m.TryGetProperty("duration", out var dur) && dur.ValueKind == JsonValueKind.Number) return dur.GetInt64();
         return null;
     }
 
@@ -356,18 +374,21 @@ public class OpenDotaService
         {
             if (_heroMap != null) return _heroMap;
             var resp = await _httpClient.GetAsync("heroStats");
-            var list = resp.IsSuccessStatusCode
-                ? await resp.Content.ReadFromJsonAsync<List<JsonElement>>() ?? new() : new List<JsonElement>();
-            _heroMap = list
-                .Where(h => h.TryGetProperty("id", out _) && h.TryGetProperty("localized_name", out _))
-                .ToDictionary(
-                    h => h.GetProperty("id").GetInt32(),
-                    h => new HeroInfo
+            var list = resp.IsSuccessStatusCode ? await resp.Content.ReadFromJsonAsync<List<JsonElement>>() ?? new() : new List<JsonElement>();
+            _heroMap = list.Where(h => h.TryGetProperty("id", out _) && h.TryGetProperty("localized_name", out _))
+                .ToDictionary(h => h.GetProperty("id").GetInt32(), h => {
+                    var roles = new List<string>();
+                    if (h.TryGetProperty("roles", out var rr) && rr.ValueKind == JsonValueKind.Array)
+                        foreach (var x in rr.EnumerateArray()) if (x.ValueKind == JsonValueKind.String) roles.Add(x.GetString()!);
+                    return new HeroInfo
                     {
                         Name = h.GetProperty("localized_name").GetString() ?? "Unknown",
                         PrimaryAttr = h.TryGetProperty("primary_attr", out var pa) ? pa.GetString() ?? "all" : "all",
-                        ImgPath = h.TryGetProperty("img", out var img) ? img.GetString() ?? "" : ""
-                    });
+                        AttackType = h.TryGetProperty("attack_type", out var at) ? at.GetString() ?? "Melee" : "Melee",
+                        ImgPath = h.TryGetProperty("img", out var img) ? img.GetString() ?? "" : "",
+                        Roles = roles
+                    };
+                });
         }
         finally { HeroLock.Release(); }
         return _heroMap;
@@ -381,23 +402,22 @@ public class OpenDotaService
             {
                 var resp = await _httpClient.GetAsync(path);
                 if (resp.IsSuccessStatusCode) return await resp.Content.ReadFromJsonAsync<JsonElement>();
+                _logger.LogWarning("OpenDota {Path} → {Status} (попытка {A})", path, (int)resp.StatusCode, attempt);
                 if ((int)resp.StatusCode == 429) await Task.Delay(1500 * attempt);
-                else if (attempt < 3) await Task.Delay(800);
-                else return null;
+                else if (attempt < 3) await Task.Delay(800); else return null;
             }
-            catch { if (attempt == 3) return null; await Task.Delay(800); }
+            catch (Exception ex)
+            {
+                _logger.LogWarning("OpenDota {Path} ошибка {A}: {Msg}", path, attempt, ex.Message);
+                if (attempt == 3) return null; await Task.Delay(800);
+            }
         }
         return null;
     }
 
-    private static int GetInt(JsonElement e, string p) =>
-        e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : 0;
-    private static double GetDouble(JsonElement e, string p) =>
-        e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : 0;
-    private static bool GetBool(JsonElement e, string p) =>
-        e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.True;
-    private static string GetString(JsonElement e, string p) =>
-        e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
-
-    private sealed class HeroAgg { public int Games; public int Wins; }
+    private static int GetInt(JsonElement e, string p) => e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : 0;
+    private static long GetLong(JsonElement e, string p) => e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt64() : 0;
+    private static double GetDouble(JsonElement e, string p) => e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : 0;
+    private static bool GetBool(JsonElement e, string p) => e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.True;
+    private static string GetString(JsonElement e, string p) => e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
 }
