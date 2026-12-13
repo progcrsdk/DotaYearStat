@@ -43,13 +43,25 @@
             box-shadow: 0 20px 60px rgba(0,0,0,.4)
         }
 
-            .search h1 {
-                text-align: center;
-                margin-bottom: 20px;
+        .search-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 20px
+        }
+
+            .search-header h1 {
                 font-size: 2.1em;
                 background: linear-gradient(90deg,#fff,#94a3b8);
                 background-clip: text;
                 -webkit-text-fill-color: transparent
+            }
+
+            .search-header svg {
+                width: 48px;
+                height: 48px;
+                flex-shrink: 0
             }
 
         .row {
@@ -134,7 +146,24 @@
             box-shadow: 0 20px 60px rgba(0,0,0,.35)
         }
 
-        /* ===== Шапка профиля (как на OpenDota) ===== */
+        .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px
+        }
+
+            .panel-header h3 {
+                margin: 0;
+                font-size: 1.3em
+            }
+
+            .panel-header svg {
+                width: 24px;
+                height: 24px;
+                flex-shrink: 0
+            }
+
         .profile-head {
             display: flex;
             align-items: center;
@@ -569,11 +598,14 @@
             text-align: right
         }
 
+        .role-block {
+            margin-bottom: 14px
+        }
+
         .role-row {
             display: flex;
             align-items: center;
             gap: 12px;
-            margin-bottom: 10px;
             font-size: 14px
         }
 
@@ -593,15 +625,34 @@
                 }
 
             .role-row .pct {
-                width: 56px;
+                width: 110px;
                 text-align: right;
-                font-weight: 600
+                font-weight: 600;
+                font-size: 12px;
+                opacity: .8
             }
 
-        h3.sec {
-            margin-bottom: 18px;
-            font-size: 1.3em
+        .lane-heroes {
+            display: flex;
+            gap: 5px;
+            margin-top: 8px;
+            flex-wrap: wrap
         }
+
+            .lane-heroes img {
+                width: 30px;
+                height: 30px;
+                border-radius: 5px;
+                object-fit: cover;
+                border: 1px solid var(--line);
+                transition: .2s;
+                cursor: default
+            }
+
+                .lane-heroes img:hover {
+                    transform: scale(1.18);
+                    border-color: var(--accent)
+                }
 
         .heat-wrap {
             overflow-x: auto;
@@ -865,7 +916,17 @@
 <body>
     <div class="wrap">
         <div class="search">
-            <h1>🎮 Dota 2 — Итоги года</h1>
+            <div class="search-header">
+                <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="32" cy="32" r="30" fill="#e94560" opacity="0.15" />
+                    <circle cx="32" cy="32" r="24" fill="#e94560" opacity="0.3" />
+                    <path d="M20 32C20 25.373 25.373 20 32 20C38.627 20 44 25.373 44 32C44 38.627 38.627 44 32 44C25.373 44 20 38.627 20 32Z" fill="#e94560" />
+                    <circle cx="26" cy="30" r="2" fill="#fff" />
+                    <circle cx="38" cy="30" r="2" fill="#fff" />
+                    <path d="M28 36C28 36 29.5 38 32 38C34.5 38 36 36 36 36" stroke="#fff" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+                <h1>Dota 2 — Итоги года</h1>
+            </div>
             <div class="row">
                 <input id="steamUrl" placeholder="Ссылка на Steam профиль /profiles/76561198... или /id/ник">
                 <button onclick="loadStats()">Показать итоги</button>
@@ -904,14 +965,20 @@
         </div>
 
         <div class="panel" id="achPanel">
-            <h3 class="sec">🎖️ Твои достижения</h3>
+            <div class="panel-header">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="#e94560" /></svg>
+                <h3>Достижения</h3>
+            </div>
             <div class="ach-grid" id="achGrid"></div>
         </div>
 
         <div class="panel" id="charts">
             <div class="two">
                 <div class="chart-box">
-                    <h3 class="sec">Винрейт</h3>
+                    <div class="panel-header" style="justify-content:center">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" stroke="#22c55e" stroke-width="2" /><path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12" stroke="#e94560" stroke-width="2" stroke-linecap="round" /></svg>
+                        <h3>Винрейт</h3>
+                    </div>
                     <canvas id="donut" width="360" height="360"></canvas>
                     <div class="legend">
                         <span><i class="dot" style="background:#22c55e"></i>Победы <b id="dWin">0</b></span>
@@ -919,7 +986,10 @@
                     </div>
                 </div>
                 <div class="chart-box">
-                    <h3 class="sec">Профиль игрока</h3>
+                    <div class="panel-header" style="justify-content:center">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#e94560" stroke-width="2" stroke-linejoin="round" /><path d="M2 17L12 22L22 17" stroke="#e94560" stroke-width="2" stroke-linejoin="round" /><path d="M2 12L12 17L22 12" stroke="#e94560" stroke-width="2" stroke-linejoin="round" /></svg>
+                        <h3>Профиль игрока</h3>
+                    </div>
                     <canvas id="radar" width="460" height="460"></canvas>
                     <div class="radar-description">
                         <div class="radar-axis"><span class="axis-name">Farming</span><span class="axis-desc">Насколько хорошо ты фармишь: золото в минуту и ластхиты</span></div>
@@ -934,7 +1004,10 @@
 
         <div class="panel" id="trendsPanel">
             <div class="trends-header">
-                <h3 class="sec" style="margin:0">📈 Тренды</h3>
+                <div class="panel-header" style="margin:0">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3V21H21" stroke="#e94560" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M7 14L11 10L15 14L21 8" stroke="#e94560" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    <h3>Тренды</h3>
+                </div>
                 <div class="trends-toggle">
                     <button class="trend-btn active" data-limit="25">25 Матчей</button>
                     <button class="trend-btn" data-limit="100">100</button>
@@ -955,7 +1028,10 @@
         </div>
 
         <div class="panel" id="heatPanel">
-            <h3 class="sec">📅 Активность за год</h3>
+            <div class="panel-header">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" stroke="#e94560" stroke-width="2" /><line x1="16" y1="2" x2="16" y2="6" stroke="#e94560" stroke-width="2" stroke-linecap="round" /><line x1="8" y1="2" x2="8" y2="6" stroke="#e94560" stroke-width="2" stroke-linecap="round" /><line x1="3" y1="10" x2="21" y2="10" stroke="#e94560" stroke-width="2" /></svg>
+                <h3>Активность за год</h3>
+            </div>
             <div class="heat-wrap">
                 <div class="heat-inner">
                     <div class="heat" id="heat"></div>
@@ -973,27 +1049,46 @@
         </div>
 
         <div class="panel" id="heroesPanel">
-            <h3 class="sec">🏆 Самые играемые герои</h3>
+            <div class="panel-header">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="#e94560" /></svg>
+                <h3>Самые играемые герои</h3>
+            </div>
             <div class="heroes-split">
-                <div class="heroes-col"><h4>📅 За этот год</h4><div id="topHeroes"></div></div>
-                <div class="heroes-col"><h4>🏆 За всё время</h4><div id="allTimeHeroes"></div></div>
+                <div class="heroes-col">
+                    <h4>
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" stroke="currentColor" stroke-width="2" /><line x1="16" y1="2" x2="16" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round" /><line x1="8" y1="2" x2="8" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round" /><line x1="3" y1="10" x2="21" y2="10" stroke="currentColor" stroke-width="2" /></svg>
+                        За этот год
+                    </h4><div id="topHeroes"></div>
+                </div>
+                <div class="heroes-col">
+                    <h4>
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="currentColor" /></svg>
+                        За всё время
+                    </h4><div id="allTimeHeroes"></div>
+                </div>
             </div>
         </div>
 
         <div class="panel" id="peersPanel">
-            <h3 class="sec">🤝 Топ союзники за год</h3>
+            <div class="panel-header">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M17 21V19C17 17.9391 16.5786 16.9217 15.8284 16.1716C15.0783 15.4214 14.0609 15 13 15H5C3.93913 15 2.92172 15.4214 2.17157 16.1716C1.42143 16.9217 1 17.9391 1 19V21" stroke="#e94560" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M9 11C11.2091 11 13 9.20914 13 7C13 4.79086 11.2091 3 9 3C6.79086 3 5 4.79086 5 7C5 9.20914 6.79086 11 9 11Z" stroke="#e94560" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M23 21V19C22.9993 18.1137 22.7044 17.2528 22.1614 16.5523C21.6184 15.8519 20.8581 15.3516 20 15.13" stroke="#e94560" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M16 3.13C16.8604 3.35031 17.623 3.85071 18.1676 4.55232C18.7122 5.25392 19.0078 6.11683 19.0078 7.005C19.0078 7.89318 18.7122 8.75608 18.1676 9.45769C17.623 10.1593 16.8604 10.6597 16 10.88" stroke="#e94560" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                <h3>Топ союзники за год</h3>
+            </div>
             <div id="topPeers"></div>
         </div>
 
         <div class="panel" id="rolesPanel">
-            <h3 class="sec">📊 Распределение по ролям</h3>
+            <div class="panel-header">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><line x1="18" y1="20" x2="18" y2="10" stroke="#e94560" stroke-width="2" stroke-linecap="round" /><line x1="12" y1="20" x2="12" y2="4" stroke="#e94560" stroke-width="2" stroke-linecap="round" /><line x1="6" y1="20" x2="6" y2="14" stroke="#e94560" stroke-width="2" stroke-linecap="round" /></svg>
+                <h3>Распределение по ролям</h3>
+            </div>
             <div id="roleBars"></div>
         </div>
     </div>
 
     <script>
         const roleIcons = {
-            'Hard Support': `<svg viewBox="0 0 24 24" width="16" height="16"><path fill-rule="evenodd" clip-rule="evenodd" d="M18.442 17.96l2.167-1.289a1.216 1.216 0 011.286.03l1.929 1.278a.392.392 0 01.005.65c-1.77 1.219-8 5.371-10.743 5.371-.926 0-7.725-2.097-7.725-2.097V14.69h2.704c.883 0 1.741.27 2.46.777l1.635 1.152h3.671c.44 0 1.484 0 1.484 1.342 0 1.453-1.143 1.453-1.484 1.453h-5.395a.564.564 0 00-.565.56c0 .308.254.558.565.558h5.75s.82.006 1.473-.578c.414-.368.783-.972.783-1.993z" fill="#DEDEDE"/><path fill-rule="evenodd" clip-rule="evenodd" d="M4.399 14.667c0-.602-.494-1.09-1.1-1.09h-2.2c-.606 0-1.099.488-1.099 1.09v7.214c0 .602.493 1.09 1.099 1.09h2.2c.607 0 1.1-.488 1.1-1.09v-7.214z" fill="url(#wrist_hs)" fill-opacity="0.7"/><path fill-rule="evenodd" clip-rule="evenodd" d="M23.594 10.114a.142.142 0 00.002-.274c-1.165-.402-2.238-1.461-2.635-2.62a.142.142 0 00-.274 0c-.39 1.16-1.443 2.247-2.6 2.63a.141.141 0 00-.003.273c1.158.402 2.21 1.465 2.603 2.617a.142.142 0 00.274 0c.397-1.162 1.468-2.232 2.633-2.626zm-7.54-3.583a.215.215 0 00.158-.208.214.214 0 00-.157-.209c-1.774-.615-3.408-2.227-4.013-3.994a.213.213 0 00-.21-.158.214.214 0 00-.207.16c-.597 1.767-2.2 3.423-3.963 4.005a.216.216 0 00-.004.417c1.765.612 3.369 2.232 3.966 3.988.027.094.111.16.209.16a.214.214 0 00.207-.16c.606-1.77 2.24-3.401 4.014-4.001z" fill="url(#sparks_hs)"/><defs><linearGradient id="wrist_hs" x1="2.199" y1="13.577" x2="2.199" y2="22.971" gradientUnits="userSpaceOnUse"><stop stop-color="#DEDEDE"/><stop offset="1" stop-color="#7B7373"/></linearGradient><linearGradient id="sparks_hs" x1="7.5" y1="0" x2="24" y2="13.5" gradientUnits="userSpaceOnUse"><stop stop-color="hsl(155,31%,48%)"/><stop offset="1" stop-color="hsl(158,78%,28%)"/></linearGradient></defs></svg>`,
+            'Hard Support': `<svg viewBox="0 0 24 24" width="16" height="16"><path fill-rule="evenodd" clip-rule="evenodd" d="M18.442 17.96l2.167-1.289a1.216 1.216 0 011.286.03l1.929 1.278a.392.392 0 01.005.65c-1.77 1.219-8 5.371-10.743 5.371-.926 0-7.725-2.097-7.725-2.097V14.69h2.704c.883 0 1.741.27 2.46.777l1.635 1.152h3.671c.44 0 1.484 0 1.484 1.342 0 1.453-1.143 1.453-1.484 1.453h-5.395a.564.564 0 00-.565.56c0 .308.254.558.565.558h5.75s.82.006 1.473-.578c.414-.368.783-.972.783-1.993z" fill="#DEDEDE"/><path fill-rule="evenodd" clip-rule="evenodd" d="M4.399 14.667c0-.602-.494-1.09-1.1-1.09h-2.2c-.606 0-1.099.488-1.099 1.09v7.214c0 .602.493 1.09 1.099 1.09h2.2c.607 0 1.1-.488 1.1-1.09v-7.214z" fill="url(#wrist_hs)" fill-opacity="0.7"/><path fill-rule="evenodd" clip-rule="evenodd" d="M23.594 10.114a.142.142 0 00.002-.274c-1.165-.402-2.238-1.461-2.635-2.62a.142.142 0 00-.274 0c-.39 1.16-1.443 2.247-2.6 2.63a.141.141 0 00-.003.273c1.158.402 2.21 1.465 2.603 2.617a.142.142 0 00.274 0c.397-1.162 1.468-2.232 2.633-2.626z" fill="url(#sparks_hs)"/><defs><linearGradient id="wrist_hs" x1="2.199" y1="13.577" x2="2.199" y2="22.971" gradientUnits="userSpaceOnUse"><stop stop-color="#DEDEDE"/><stop offset="1" stop-color="#7B7373"/></linearGradient><linearGradient id="sparks_hs" x1="7.5" y1="0" x2="24" y2="13.5" gradientUnits="userSpaceOnUse"><stop stop-color="hsl(155,31%,48%)"/><stop offset="1" stop-color="hsl(158,78%,28%)"/></linearGradient></defs></svg>`,
             'Soft Support': `<svg viewBox="0 0 24 24" width="16" height="16"><path fill-rule="evenodd" clip-rule="evenodd" d="M18.442 18.141l2.167-1.25c.398-.23.898-.219 1.286.03l1.93 1.238a.373.373 0 01.005.63c-1.77 1.183-8 5.211-10.744 5.211-.926 0-7.725-2.034-7.725-2.034v-6.999h2.704c.881 0 1.741.265 2.46.755l1.635 1.117h3.671c.438 0 1.482 0 1.482 1.302 0 1.41-1.14 1.41-1.482 1.41h-5.395a.555.555 0 00-.565.543c0 .3.254.543.565.543h5.75s.82.004 1.473-.56c.414-.359.783-.944.783-1.936z" fill="#DEDEDE"/><path fill-rule="evenodd" clip-rule="evenodd" d="M4.399 15.02c0-.583-.494-1.058-1.1-1.058h-2.2c-.606 0-1.099.475-1.099 1.059v6.998c0 .583.493 1.057 1.099 1.057h2.2c.606 0 1.1-.474 1.1-1.057v-6.998z" fill="url(#wrist_ss)" fill-opacity="0.7"/><path fill-rule="evenodd" clip-rule="evenodd" d="M20.895 6.395a.32.32 0 00-.202-.246.336.336 0 00-.32.043c-.91.64-1.942.965-1.942.965.04-3.622-2.211-5.914-5.873-7.13a.51.51 0 00-.541.141.463.463 0 00-.065.537c.833 1.5 1.205 2.868 1.068 4.825 0 0-.924-.426-1.26-1.51a.314.314 0 00-.205-.21.344.344 0 00-.3.043c-3.528 2.588-2.893 10.11 4.131 10.11 5.095 0 5.928-4.594 5.51-7.568z" fill="url(#flame_ss)"/><defs><linearGradient id="wrist_ss" x1="2.199" y1="13.962" x2="2.199" y2="23.076" gradientUnits="userSpaceOnUse"><stop stop-color="#DEDEDE"/><stop offset="1" stop-color="#7B7373"/></linearGradient><linearGradient id="flame_ss" x1="20.109" y1="0" x2="10.053" y2="15.082" gradientUnits="userSpaceOnUse"><stop stop-color="hsl(29,76%,39%)"/><stop offset="1" stop-color="hsl(335,58%,51%)"/></linearGradient></defs></svg>`,
             'Safe Lane': `<svg viewBox="0 0 24 24" width="16" height="16"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.792 16.244L.623 20.388a2.107 2.107 0 000 2.992h.002a2.136 2.136 0 003.01 0l4.167-4.142-3.01-2.994z" fill="url(#hilt_core)" fill-opacity="0.7"/><path fill-rule="evenodd" clip-rule="evenodd" d="M2.853 10.193c-.373.32-.597.78-.615 1.268-.018.49.17.964.517 1.309l8.53 8.478c.326.327.77.507 1.233.507a1.73 1.73 0 001.228-.51 1.717 1.717 0 00-.003-2.434c-.86-.855-1.857-1.843-1.857-1.843s8.881-7.06 10.836-8.612a1.18 1.18 0 00.43-.776c.17-1.423.668-5.646.845-7.124a.406.406 0 00-.119-.337.414.414 0 00-.34-.116l-6.767.843c-.304.038-.578.19-.77.427L7.134 12.245s-1.087-1.085-1.973-1.962a1.702 1.702 0 00-2.305-.09h-.003zm7.519 4.69l9.922-9.861a.79.79 0 10-1.124-1.116l-9.922 9.863a.782.782 0 000 1.114c.31.31.813.31 1.124 0z" fill="url(#blade_core)"/><defs><linearGradient id="hilt_core" x1="3" y1="18" x2="6" y2="21.75" gradientUnits="userSpaceOnUse"><stop stop-color="#DDD"/><stop offset="1" stop-color="#838383"/></linearGradient><linearGradient id="blade_core" x1="23.915" y1="0" x2="6.387" y2="17.621" gradientUnits="userSpaceOnUse"><stop stop-color="hsl(231,54%,59%)"/><stop offset="1" stop-color="hsl(230,43%,45%)"/></linearGradient></defs></svg>`,
             'Mid Lane': `<svg viewBox="0 0 24 24" width="16" height="16"><path fill-rule="evenodd" clip-rule="evenodd" d="M19.262 3.015l-1.148-1.15A1.092 1.092 0 0118.884 0h4.025A1.092 1.092 0 0124 1.09v4.024a1.093 1.093 0 01-1.865.773l-1.152-1.15-1.05 1.051c3.603 4.439 3.448 10.915-.469 15.177l.763 1.271a.65.65 0 01-.165.857c-.31.234-.713.533-1.037.778a.636.636 0 01-.5.119.642.642 0 01-.432-.281c-.4-.598-1.016-1.52-1.376-2.063a1.206 1.206 0 00-.828-.522c-1.857-.26-8.092-1.13-10.479-1.462a1.26 1.26 0 01-1.07-1.073C3.957 15.857 2.877 8.11 2.877 8.11a1.197 1.197 0 00-.519-.825C1.81 6.92.89 6.305.291 5.907a.655.655 0 01-.162-.934c.245-.323.547-.726.778-1.034a.65.65 0 01.856-.167l1.271.762C6.731 1.141 12.088.571 16.34 2.827a.535.535 0 01.126.852L15.094 5.05a.538.538 0 01-.609.107 8.72 8.72 0 00-9.27 1.328l1.35 9.228L19.263 3.015zm-1.4 4.844l-9.576 9.578 9.227 1.347a8.723 8.723 0 00.35-10.925z" fill="url(#bow_mid)"/><defs><linearGradient id="bow_mid" x1="25.081" y1="0" x2="1.254" y2="22.573" gradientUnits="userSpaceOnUse"><stop stop-color="hsl(187,60%,40%)"/><stop offset="1" stop-color="hsl(188,48%,38%)"/></linearGradient></defs></svg>`,
@@ -1011,7 +1106,6 @@
         <span class="init">${ini}</span><span class="badge">${(h.primaryAttr || '').toUpperCase()}</span>
         <img src="${h.heroImage}" onerror="this.remove()" alt="${h.heroName}"></div>`;
         }
-
         function renderHero(h) {
             const wrClass = h.winrate >= 50 ? 'wr' : 'wr bad';
             return `<div class="hero-row">${heroAvatar(h)}
@@ -1019,7 +1113,6 @@
         <div class="bar"><i style="width:${h.winrate}%"></i></div>
         <div class="hero-stats"><span>${h.games} игр</span><span>${h.wins} побед</span><span class="${wrClass}">${h.winrate}% WR</span></div></div></div>`;
         }
-
         function renderPeer(p) {
             const wrClass = p.winrate >= 50 ? 'wr' : 'wr bad';
             const steam64 = p.accountId ? (76561197960265728n + BigInt(p.accountId)).toString() : '';
@@ -1044,14 +1137,15 @@
             const url = document.getElementById('steamUrl').value.trim();
             const err = document.getElementById('error'), load = document.getElementById('loading');
             err.style.display = 'none'; document.querySelectorAll('.panel').forEach(p => p.style.display = 'none'); load.style.display = 'block';
-            trendCache = null; // сбрасываем кэш трендов при новом профиле
+            trendCache = null;
             try {
                 let sid = getSteamId();
-                if (!sid && /\/(id|profiles)\/[A-Za-z0-9_]+/.test(url)) {
+                if (!sid && /\/(id|profiles)\/[A-Za-z0-9_.]+/.test(url)) {
                     const rr = await fetch(`/api/v1/resolve?input=${encodeURIComponent(url)}`);
                     const rd = await rr.json().catch(() => ({}));
                     if (!rr.ok || !rd.steamId64) throw new Error(rd.error || 'Не удалось определить SteamID64 по нику. Узнайте его на steamid.xyz');
                     sid = rd.steamId64;
+                    document.getElementById('steamUrl').value = sid;
                 }
                 if (!sid) throw new Error('Введите ссылку профиля или SteamID64 (17 цифр). Не знаете ID? steamid.xyz');
                 const res = await fetch(`/api/v1/wrapped/${sid}`);
@@ -1065,13 +1159,10 @@
         function render(s) {
             document.getElementById('avatar').src = s.avatarUrl || 'https://via.placeholder.com/96';
             document.getElementById('playerName').textContent = s.personaName;
-
-            // Шапка: ссылка на Steam + W/L/WR + медаль справа
             document.getElementById('steamLink').href = s.steamId ? `https://steamcommunity.com/profiles/${s.steamId}/` : '#';
             document.getElementById('phWins').textContent = s.wins;
             document.getElementById('phLosses').textContent = s.losses;
             document.getElementById('phWinrate').textContent = (s.winrate || 0).toFixed(2) + '%';
-
             const pm = document.getElementById('phMedal');
             if (s.rankTier && s.rankIndex > 0) {
                 const starsLayer = (!s.isImmortal && s.rankStars >= 1 && s.rankStars <= 5)
@@ -1079,10 +1170,7 @@
                 pm.innerHTML = `<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
             <image href="/api/v1/rank-image/${s.rankIndex}" width="256" height="256"/>${starsLayer}</svg>
           <div class="ph-medal-name">${s.rankName}</div>`;
-            } else {
-                pm.innerHTML = '<div class="ph-medal-name" style="opacity:.5">Unranked</div>';
-            }
-
+            } else { pm.innerHTML = '<div class="ph-medal-name" style="opacity:.5">Unranked</div>'; }
             document.getElementById('totalMatches').textContent = s.totalMatches;
             document.getElementById('wins').textContent = s.wins;
             document.getElementById('losses').textContent = s.losses;
@@ -1090,38 +1178,38 @@
             document.getElementById('kdaDetail').textContent = `${s.avgKills}/${s.avgDeaths}/${s.avgAssists}`;
             document.getElementById('uniqHeroes').textContent = s.uniqueHeroes || 0;
             document.getElementById('results').style.display = 'block';
-
             document.getElementById('achGrid').innerHTML = (s.achievements || []).map(a => `
         <div class="ach" style="--c:${a.color}"><div class="ic">${a.icon}</div>
         <div class="t">${a.title}</div><div class="d">${a.description}</div></div>`).join('');
             document.getElementById('achPanel').style.display = 'block';
-
             drawDonut(s.wins, s.losses);
             document.getElementById('dWin').textContent = s.wins;
             document.getElementById('dLoss').textContent = s.losses;
             drawRadar(s);
             document.getElementById('charts').style.display = 'block';
-
             loadTrends(25);
             document.getElementById('trendsPanel').style.display = 'block';
-
             drawHeat(s.activity || []);
             document.getElementById('heatPanel').style.display = 'block';
-
             document.getElementById('topHeroes').innerHTML = (s.topHeroes || []).map(renderHero).join('') || '<div class="hint">Нет данных</div>';
             document.getElementById('allTimeHeroes').innerHTML = (s.allTimeTopHeroes || []).map(renderHero).join('') || '<div class="hint">Нет данных</div>';
             document.getElementById('heroesPanel').style.display = 'block';
-
             document.getElementById('topPeers').innerHTML = (s.topPeers || []).map(renderPeer).join('') || '<div class="hint">Нет данных</div>';
             document.getElementById('peersPanel').style.display = 'block';
-
             document.getElementById('roleBars').innerHTML = (s.roleShares || []).map(r => `
-        <div class="role-row"><div class="rname">${getRoleIcon(r.role)} ${r.role}</div>
-        <div class="bar"><i style="width:${r.share}%"></i></div><div class="pct">${r.share}%</div></div>`).join('') || '<div class="hint">Нет данных</div>';
+        <div class="role-block">
+          <div class="role-row">
+            <div class="rname">${getRoleIcon(r.role)} ${r.role}</div>
+            <div class="bar"><i style="width:${r.share}%"></i></div>
+            <div class="pct">${r.share}% · ${r.winrate}% WR</div>
+          </div>
+          <div class="lane-heroes">
+            ${(r.heroes || []).map(h => `<img src="${h.icon}" alt="${h.name}" title="${h.name} · ${h.games} игр" loading="lazy" onerror="this.remove()">`).join('')}
+          </div>
+        </div>`).join('') || '<div class="hint">Нет данных</div>';
             document.getElementById('rolesPanel').style.display = 'block';
         }
 
-        // ===== ТРЕНДЫ =====
         let trendCache = null;
         let heroMetaMap = {};
 

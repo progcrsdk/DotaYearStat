@@ -17,7 +17,6 @@ public class OpenDotaService
     private static readonly Dictionary<int, string> RoleNames = new()
     { [1] = "Safe Lane", [2] = "Mid Lane", [3] = "Off Lane", [4] = "Soft Support", [5] = "Hard Support" };
 
-    // 4 категории для трендов (как у STRATZ)
     private static readonly Dictionary<int, string> LaneNames4 = new()
     { [1] = "Safe Lane", [2] = "Mid Lane", [3] = "Off Lane", [4] = "Support" };
 
@@ -31,6 +30,7 @@ public class OpenDotaService
     public async Task<PlayerStatsDto> GetPlayerStatsAsync(string steamId64, int year)
     {
         var accountId = SteamIdConverter.ToAccountId(steamId64);
+        _logger.LogInformation("SteamID64 {Sid} → account_id {Acc}, год {Year}", steamId64, accountId, year);
         var r = new PlayerStatsDto { SteamId = steamId64, Year = year };
 
         var playerResp = await _httpClient.GetAsync($"players/{accountId}");
@@ -54,10 +54,9 @@ public class OpenDotaService
         var totalsTask = GetJson($"players/{accountId}/totals?date={days}");
         var heroesTask = GetJson($"players/{accountId}/heroes?date={days}");
         var allTimeTask = GetJson($"players/{accountId}/heroes");
-        var countsTask = GetJson($"players/{accountId}/counts?date={days}");
         var lwTask = LongestMatch(accountId, days, 1);
         var llTask = LongestMatch(accountId, days, 0);
-        await Task.WhenAll(wlTask, totalsTask, heroesTask, allTimeTask, countsTask, lwTask, llTask);
+        await Task.WhenAll(wlTask, totalsTask, heroesTask, allTimeTask, lwTask, llTask);
 
         var wl = wlTask.Result;
         if (wl.HasValue)
@@ -78,7 +77,8 @@ public class OpenDotaService
             double k = 0, d = 0, a = 0, gpm = 0, xpm = 0, lh = 0, hd = 0, td = 0;
             foreach (var it in totals.Value.EnumerateArray())
             {
-                var cnt = GetDouble(it, "n"); if (cnt <= 0) continue;
+                var cnt = GetDouble(it, "n");
+                if (cnt <= 0) continue;
                 var sum = GetDouble(it, "sum");
                 switch (GetString(it, "field"))
                 {
@@ -95,7 +95,8 @@ public class OpenDotaService
             r.AvgKills = Math.Round(k, 2); r.AvgDeaths = Math.Round(d, 2); r.AvgAssists = Math.Round(a, 2);
             r.AvgKda = Math.Round(d > 0 ? (k + a) / d : k + a, 2);
             r.AvgGpm = Math.Round(gpm, 1); r.AvgXpm = Math.Round(xpm, 1);
-            r.AvgLastHits = Math.Round(lh, 1); r.AvgHeroDamage = Math.Round(hd, 0); r.AvgTowerDamage = Math.Round(td, 0);
+            r.AvgLastHits = Math.Round(lh, 1);
+            r.AvgHeroDamage = Math.Round(hd, 0); r.AvgTowerDamage = Math.Round(td, 0);
         }
 
         var map = await GetHeroMap();
@@ -112,48 +113,101 @@ public class OpenDotaService
         var allTime = allTimeTask.Result;
         if (allTime.HasValue)
             r.AllTimeTopHeroes = allTime.Value.EnumerateArray().Where(h => GetInt(h, "games") > 0)
-                .OrderByDescending(h => GetInt(h, "games")).Take(5).Select(h => BuildHeroStats(h, map)).ToList();
+                .OrderByDescending(h => GetInt(h, "games")).Take(5)
+                .Select(h => BuildHeroStats(h, map)).ToList();
 
-        var counts = countsTask.Result;
-        if (counts.HasValue && counts.Value.TryGetProperty("lane_role", out var lr) && lr.ValueKind == JsonValueKind.Object)
+        // Роли + иконки героев на каждой линии
+        // Сначала тянем точные данные из /lanes, потом дополняем предсказанием
+        var laneHeroesTask = GetLaneHeroesAsync(accountId, days);
+        await laneHeroesTask;
+        var laneHeroes = laneHeroesTask.Result;
+
+        if (heroes.HasValue)
         {
-            int bestRole = 0, bestGames = 0, total = 0; var shares = new List<RoleShareDto>();
-            foreach (var prop in lr.EnumerateObject())
+            var playedAll = heroes.Value.EnumerateArray().Where(h => GetInt(h, "games") > 0).ToList();
+            var buckets = new Dictionary<int, (int games, int wins, List<HeroMiniDto> heroes)>();
+            for (int k = 1; k <= 4; k++) buckets[k] = (0, 0, new List<HeroMiniDto>());
+
+            // Множество героев, которые уже учтены в точных данных /lanes
+            var accountedHeroes = new HashSet<int>();
+            foreach (var lane in laneHeroes.Values)
+                foreach (var hid in lane.Keys)
+                    accountedHeroes.Add(hid);
+
+            // 1) Сначала добавляем героев из точных данных /lanes
+            foreach (var kv in laneHeroes)
             {
-                if (!int.TryParse(prop.Name, out var role) || role < 1 || role > 5) continue;
-                var games = prop.Value.TryGetProperty("games", out var g) && g.ValueKind == JsonValueKind.Number ? g.GetInt32() : 0;
-                total += games; shares.Add(new RoleShareDto { Role = RoleNames[role], Games = games });
-                if (games > bestGames) { bestRole = role; bestGames = games; }
+                var lane = kv.Key;
+                if (lane < 1 || lane > 4) continue; // 5 = Hard Support →合并到 4
+                var targetLane = lane == 5 ? 4 : lane;
+
+                foreach (var heroKv in kv.Value)
+                {
+                    var heroId = heroKv.Key;
+                    var (g, w) = heroKv.Value;
+                    var meta = map.GetValueOrDefault(heroId, new HeroInfo { Name = "Unknown", ImgPath = "" });
+                    var cur = buckets[targetLane];
+                    buckets[targetLane] = (cur.games + g, cur.wins + w, cur.heroes);
+                    cur.heroes.Add(new HeroMiniDto
+                    {
+                        HeroId = heroId,
+                        Name = meta.Name,
+                        Icon = $"https://cdn.stratz.com/images/dota2/heroes/{GetHeroShortName(meta.ImgPath)}_icon.png",
+                        Games = g
+                    });
+                }
             }
-            r.FavoriteRole = RoleNames.GetValueOrDefault(bestRole);
-            foreach (var s in shares) s.Share = total > 0 ? Math.Round((double)s.Games / total * 100, 1) : 0;
-            r.RoleShares = shares.OrderByDescending(s => s.Games).ToList();
+
+            // 2) Для героев, которых нет в /lanes, используем предсказание по архетипу
+            foreach (var h in playedAll)
+            {
+                var id = GetInt(h, "hero_id");
+                if (accountedHeroes.Contains(id)) continue; // уже учтён из /lanes
+
+                var g = GetInt(h, "games");
+                var w = GetInt(h, "win");
+                var meta = map.GetValueOrDefault(id, new HeroInfo { Name = "Unknown", ImgPath = "" });
+                var lane = PredictLane(id, map);
+                var cur = buckets[lane];
+                buckets[lane] = (cur.games + g, cur.wins + w, cur.heroes);
+                cur.heroes.Add(new HeroMiniDto
+                {
+                    HeroId = id,
+                    Name = meta.Name,
+                    Icon = $"https://cdn.stratz.com/images/dota2/heroes/{GetHeroShortName(meta.ImgPath)}_icon.png",
+                    Games = g
+                });
+            }
+
+            int totalLaneGames = buckets.Values.Sum(v => v.games);
+            r.RoleShares = buckets
+                .Where(kv => kv.Value.games > 0)
+                .OrderByDescending(kv => kv.Value.games)
+                .Select(kv =>
+                {
+                    var top = kv.Value.heroes.OrderByDescending(x => x.Games).Take(6).ToList();
+                    return new RoleShareDto
+                    {
+                        Role = LaneNames4[kv.Key],
+                        Games = kv.Value.games,
+                        Share = totalLaneGames > 0 ? Math.Round((double)kv.Value.games / totalLaneGames * 100, 1) : 0,
+                        Winrate = kv.Value.games > 0 ? Math.Round((double)kv.Value.wins / kv.Value.games * 100, 1) : 0,
+                        Heroes = top
+                    };
+                }).ToList();
+
+            r.FavoriteRole = r.RoleShares.FirstOrDefault()?.Role;
         }
 
-        if (r.AvgKda == 0 && r.TopHeroes.Count == 0) await FallbackFromMatches(r, accountId, days);
+        if (r.AvgKda == 0 && r.TopHeroes.Count == 0)
+            await FallbackFromMatches(r, accountId, days);
+
         r.Activity = await GetActivity(accountId, days, year);
         r.Achievements = BuildAchievements(r);
         await LoadTopPeers(r, accountId, days);
         return r;
     }
 
-    private HeroStatsDto BuildHeroStats(JsonElement h, Dictionary<int, HeroInfo> map)
-    {
-        var id = GetInt(h, "hero_id"); var games = GetInt(h, "games"); var wins = GetInt(h, "win");
-        var meta = map.GetValueOrDefault(id, new HeroInfo { Name = "Unknown", ImgPath = "", PrimaryAttr = "all" });
-        return new HeroStatsDto
-        {
-            HeroId = id,
-            HeroName = meta.Name,
-            HeroImage = $"/api/v1/hero-image/{id}",
-            PrimaryAttr = meta.PrimaryAttr,
-            Games = games,
-            Wins = wins,
-            Winrate = games > 0 ? Math.Round((double)wins / games * 100, 1) : 0
-        };
-    }
-
-    // ===== ТРЕНДЫ: роль предсказываем по герою (lane_role есть только в parsed-матчах) =====
     public async Task<TrendDto> GetTrendsAsync(long accountId, int limit)
     {
         var arr = await GetJson($"players/{accountId}/matches?limit={limit}");
@@ -161,10 +215,9 @@ public class OpenDotaService
         if (!arr.HasValue || arr.Value.ValueKind != JsonValueKind.Array) return result;
 
         var map = await GetHeroMap();
-
         var heroAgg = new Dictionary<int, (int games, int wins)>();
         var roleAgg = new Dictionary<int, (int games, int wins)>();
-        int[] laneCount = new int[5]; // 1..4
+        int[] laneCount = new int[5];
         int totalW = 0, totalL = 0, partyW = 0, partyT = 0, normalW = 0, normalT = 0, abandons = 0;
         var matches = new List<TrendMatchDto>();
 
@@ -176,18 +229,34 @@ public class OpenDotaService
             var radiantWin = GetBool(m, "radiant_win");
             var won = (slot < 128) == radiantWin;
             var gameMode = GetInt(m, "game_mode");
-            var lobbyType = GetInt(m, "lobby_type");
             var partySize = GetInt(m, "party_size");
             if (gameMode == 0) { abandons++; continue; }
 
-            int lane = PredictLane(heroId, map); // 1..4
+            int lane = PredictLane(heroId, map);
 
-            matches.Add(new TrendMatchDto { MatchId = matchId, Won = won, HeroId = heroId, LaneRole = lane, PartySize = partySize, GameMode = gameMode });
+            matches.Add(new TrendMatchDto
+            {
+                MatchId = matchId,
+                Won = won,
+                HeroId = heroId,
+                LaneRole = lane,
+                PartySize = partySize,
+                GameMode = gameMode
+            });
             if (won) totalW++; else totalL++;
 
-            if (heroId > 0) { if (!heroAgg.TryGetValue(heroId, out var h)) h = (0, 0); heroAgg[heroId] = (h.games + 1, h.wins + (won ? 1 : 0)); }
-            if (lane >= 1 && lane <= 4) { if (!roleAgg.TryGetValue(lane, out var rg)) rg = (0, 0); roleAgg[lane] = (rg.games + 1, rg.wins + (won ? 1 : 0)); laneCount[lane]++; }
-            if (lobbyType == 7) { partyT++; if (won) partyW++; }
+            if (heroId > 0)
+            {
+                if (!heroAgg.TryGetValue(heroId, out var h)) h = (0, 0);
+                heroAgg[heroId] = (h.games + 1, h.wins + (won ? 1 : 0));
+            }
+            if (lane >= 1 && lane <= 4)
+            {
+                laneCount[lane]++;
+                if (!roleAgg.TryGetValue(lane, out var rg)) rg = (0, 0);
+                roleAgg[lane] = (rg.games + 1, rg.wins + (won ? 1 : 0));
+            }
+            if (partySize > 1) { partyT++; if (won) partyW++; }
             if (gameMode == 22) { normalT++; if (won) normalW++; }
         }
 
@@ -195,9 +264,11 @@ public class OpenDotaService
         result.Abandons = abandons;
         result.PartyWinrate = partyT > 0 ? Math.Round((double)partyW / partyT * 100, 1) : 0;
         result.NormalWinrate = normalT > 0 ? Math.Round((double)normalW / normalT * 100, 1) : 0;
-        result.LaneSafe = laneCount[1]; result.LaneMid = laneCount[2]; result.LaneOff = laneCount[3]; result.LaneSupport = laneCount[4];
+        result.LaneSafe = laneCount[1]; result.LaneMid = laneCount[2];
+        result.LaneOff = laneCount[3]; result.LaneSupport = laneCount[4];
 
-        result.Heroes = heroAgg.OrderByDescending(x => x.Value.games).Select(x => {
+        result.Heroes = heroAgg.OrderByDescending(x => x.Value.games).Select(x =>
+        {
             var meta = map.GetValueOrDefault(x.Key, new HeroInfo { Name = "Unknown", ImgPath = "" });
             return new TrendHeroDto
             {
@@ -222,15 +293,123 @@ public class OpenDotaService
         return result;
     }
 
+    // Точное распределение героев по линиям из /players/{id}/lanes
+    private async Task<Dictionary<int, Dictionary<int, (int games, int wins)>>> GetLaneHeroesAsync(long accountId, int days)
+    {
+        var result = new Dictionary<int, Dictionary<int, (int games, int wins)>>();
+        for (int i = 1; i <= 5; i++) result[i] = new Dictionary<int, (int, int)>();
+
+        var resp = await GetJson($"players/{accountId}/lanes?date={days}");
+        if (!resp.HasValue || resp.Value.ValueKind != JsonValueKind.Object) return result;
+
+        foreach (var laneProp in resp.Value.EnumerateObject())
+        {
+            if (!int.TryParse(laneProp.Name, out var lane) || lane < 1 || lane > 5) continue;
+            if (laneProp.Value.ValueKind != JsonValueKind.Object) continue;
+
+            foreach (var heroProp in laneProp.Value.EnumerateObject())
+            {
+                if (!int.TryParse(heroProp.Name, out var heroId)) continue;
+                var games = GetInt(heroProp.Value, "games");
+                var wins = GetInt(heroProp.Value, "win");
+                if (games > 0)
+                    result[lane][heroId] = (games, wins);
+            }
+        }
+        return result;
+    }
+
+    private HeroStatsDto BuildHeroStats(JsonElement h, Dictionary<int, HeroInfo> map)
+    {
+        var id = GetInt(h, "hero_id");
+        var games = GetInt(h, "games");
+        var wins = GetInt(h, "win");
+        var meta = map.GetValueOrDefault(id, new HeroInfo { Name = "Unknown", ImgPath = "", PrimaryAttr = "all" });
+        return new HeroStatsDto
+        {
+            HeroId = id,
+            HeroName = meta.Name,
+            HeroImage = $"/api/v1/hero-image/{id}",
+            ModelUrl = $"https://cdn.stratz.com/images/dota2/heroes/{GetHeroShortName(meta.ImgPath)}_modelcrop.png",
+            PrimaryAttr = meta.PrimaryAttr,
+            Games = games,
+            Wins = wins,
+            Winrate = games > 0 ? Math.Round((double)wins / games * 100, 1) : 0
+        };
+    }
+
     private int PredictLane(int heroId, Dictionary<int, HeroInfo> map)
     {
+        // Хардкод для героев, которые часто играют не по архетипу
+        var heroLaneOverrides = new Dictionary<int, int>
+    {
+        { 11, 2 },   // Shadow Fiend → Mid
+        { 39, 2 },   // Queen of Pain → Mid
+        { 74, 2 },   // Invoker → Mid
+        { 32, 2 },   // Riki → Mid (часто)
+        { 7, 2 },    // Earthshaker → Mid (иногда Support)
+        { 25, 2 },   // Lina → Mid
+        { 86, 4 },   // Rubick → Support
+        { 5, 4 },    // Crystal Maiden → Support
+        { 14, 4 },   // Pudge → Support (иногда Off)
+        { 2, 3 },    // Axe → Off
+        { 16, 3 },   // Sand King → Off
+        { 23, 3 },   // Kunkka → Off
+        { 97, 3 },   // Magnus → Off
+        { 114, 1 },  // Monkey King → Safe
+        { 129, 3 },  // Mars → Off
+        { 137, 3 },  // Primal Beast → Off
+        { 42, 1 },   // Wraith King → Safe
+    };
+
+        if (heroLaneOverrides.TryGetValue(heroId, out var overrideLane))
+            return overrideLane;
+
         if (!map.TryGetValue(heroId, out var meta) || meta.Roles.Count == 0) return 1;
         var roles = meta.Roles.Select(r => r.ToLowerInvariant()).ToHashSet();
-        if (roles.Contains("support")) return 4;
-        if (roles.Contains("carry")) return 1;
-        if (roles.Contains("initiator") || roles.Contains("durable")) return 3;
-        if (roles.Contains("nuker")) return 2;
-        if (roles.Contains("escape")) return 2;
+
+        bool hasCarry = roles.Contains("carry");
+        bool hasSupport = roles.Contains("support");
+        bool hasNuker = roles.Contains("nuker");
+        bool hasInitiator = roles.Contains("initiator");
+        bool hasDurable = roles.Contains("durable");
+        bool hasEscape = roles.Contains("escape");
+        bool hasDisabler = roles.Contains("disabler");
+        bool hasPusher = roles.Contains("pusher");
+
+        // 1. Чистые саппорты (support без carry)
+        if (hasSupport && !hasCarry)
+            return 4;
+
+        // 2. Нюкер-керри (SF, QoP, Invoker) → Mid
+        if (hasCarry && hasNuker && !hasDurable)
+            return 2;
+
+        // 3. Нюкер + Escape без Carry → Mid
+        if (hasNuker && hasEscape && !hasCarry && !hasDurable)
+            return 2;
+
+        // 4. Чистый Carry → Safe
+        if (hasCarry && !hasNuker)
+            return 1;
+
+        // 5. Инициатор/Танк без Carry → Off
+        if ((hasInitiator || hasDurable) && !hasCarry)
+            return 3;
+
+        // 6. Дизейблер без Carry → Support
+        if (hasDisabler && !hasCarry && !hasInitiator)
+            return 4;
+
+        // 7. Пушер → Off
+        if (hasPusher)
+            return 3;
+
+        // 8. Escape без Carry → Mid
+        if (hasEscape && !hasCarry)
+            return 2;
+
+        // По умолчанию → Safe
         return 1;
     }
 
@@ -244,19 +423,12 @@ public class OpenDotaService
     {
         if (r.RankTier is not int t || t < 10)
         {
-            r.RankName = "Unranked";
-            r.RankIndex = 0;
-            r.RankStars = 0;
-            r.IsImmortal = false;
-            r.RankColor = "#6b7280";
+            r.RankName = "Unranked"; r.RankIndex = 0; r.RankStars = 0; r.IsImmortal = false; r.RankColor = "#6b7280";
             return;
         }
-
-        // Правильная формула: ранг = floor(rank_tier / 10), звезда = floor((rank_tier % 10) / 2) + 1
         var rankIndex = Math.Min(8, t / 10);
         var star = t < 80 ? Math.Min(5, (t % 10) / 2 + 1) : 0;
         var isImmortal = t >= 80;
-
         var (name, color) = rankIndex switch
         {
             1 => ("Herald", "#9b2c2c"),
@@ -266,33 +438,29 @@ public class OpenDotaService
             5 => ("Legend", "#6b46c1"),
             6 => ("Ancient", "#97266d"),
             7 => ("Divine", "#d69e2e"),
-            8 => ("Immortal", "#e53e3e"),
-            _ => ("Unranked", "#6b7280")
+            _ => ("Immortal", "#e53e3e")
         };
-
-        r.RankName = name;
-        r.RankIndex = rankIndex;
-        r.RankColor = color;
-        r.IsImmortal = isImmortal;
-        r.RankStars = star;
+        r.RankName = name; r.RankIndex = rankIndex; r.RankColor = color;
+        r.IsImmortal = isImmortal; r.RankStars = star;
     }
 
     private List<AchievementDto> BuildAchievements(PlayerStatsDto r)
     {
         var list = new List<AchievementDto>();
-        void Add(string ic, string t, string d, string c) => list.Add(new AchievementDto { Icon = ic, Title = t, Description = d, Color = c });
-        if (r.AvgAssists >= 8) Add("🧠", "Душа команды", $"В среднем {r.AvgAssists} ассистов за игру — ты держишь тиммейтов на плаву.", "#38bdf8");
-        if (r.AvgKills >= 10) Add("⚔️", "Палач", $"{r.AvgKills} убийств в среднем — ты живёшь ради фрагов.", "#ef4444");
-        if (r.AvgDeaths > 0 && r.AvgDeaths <= 5) Add("🛡️", "Скала", $"Всего {r.AvgDeaths} смертей за игру — тебя почти не убить.", "#22c55e");
-        if (r.LongestWin is long lw && lw >= 2700) Add("🏃", "Марафонец", $"Твоя самая долгая победа — {lw / 60} минут чистого напряжения.", "#f59e0b");
-        if (r.UniqueHeroes >= 15) Add("🌈", "Мастер на все руки", $"Ты освоил {r.UniqueHeroes} разных героев за год.", "#a855f7");
+        void Add(string ic, string t, string d, string c) =>
+            list.Add(new AchievementDto { Icon = ic, Title = t, Description = d, Color = c });
+        if (r.AvgAssists >= 8) Add("🧠", "Душа команды", $"В среднем {r.AvgAssists} ассистов за игру.", "#38bdf8");
+        if (r.AvgKills >= 10) Add("⚔️", "Палач", $"{r.AvgKills} убийств в среднем.", "#ef4444");
+        if (r.AvgDeaths > 0 && r.AvgDeaths <= 5) Add("🛡️", "Скала", $"Всего {r.AvgDeaths} смертей за игру.", "#22c55e");
+        if (r.LongestWin is long lw && lw >= 2700) Add("🏃", "Марафонец", $"Самая долгая победа — {lw / 60} минут.", "#f59e0b");
+        if (r.UniqueHeroes >= 15) Add("🌈", "Мастер на все руки", $"Освоено {r.UniqueHeroes} героев за год.", "#a855f7");
         if (r.TopHeroes.Count > 0 && r.TotalMatches > 0 && (double)r.TopHeroes[0].Games / r.TotalMatches >= 0.25)
-            Add("👑", "Верный одному", $"{r.TopHeroes[0].HeroName} — твой главный герой ({r.TopHeroes[0].Games} игр).", "#eab308");
-        if (r.AvgGpm >= 500) Add("💰", "Магнат", $"{r.AvgGpm} золота/мин — ты фармишь как машина.", "#10b981");
+            Add("👑", "Верный одному", $"{r.TopHeroes[0].HeroName} — главный герой ({r.TopHeroes[0].Games} игр).", "#eab308");
+        if (r.AvgGpm >= 500) Add("💰", "Магнат", $"{r.AvgGpm} золота/мин.", "#10b981");
         if (r.AvgTowerDamage >= 3000) Add("🏰", "Осадный мастер", $"{r.AvgTowerDamage:N0} урона по башням за игру.", "#f97316");
-        if (r.Winrate >= 60) Add("🔥", "Победная волна", $"Винрейт {r.Winrate:F1}% — ты в этом году тащил.", "#ec4899");
-        if (r.TotalMatches >= 300) Add("🎯", "Затворник", $"{r.TotalMatches} матчей за год — ты почти не вылезал из Доты.", "#6366f1");
-        if (list.Count == 0) Add("🌱", "Начинающий герой", "Хорошее начало года — впереди ещё много свершений!", "#94a3b8");
+        if (r.Winrate >= 60) Add("🔥", "Победная волна", $"Винрейт {r.Winrate:F1}%.", "#ec4899");
+        if (r.TotalMatches >= 300) Add("🎯", "Затворник", $"{r.TotalMatches} матчей за год.", "#6366f1");
+        if (list.Count == 0) Add("🌱", "Начинающий герой", "Хорошее начало года!", "#94a3b8");
         return list;
     }
 
@@ -305,9 +473,12 @@ public class OpenDotaService
             {
                 if (!m.TryGetProperty("start_time", out var st) || st.ValueKind != JsonValueKind.Number) continue;
                 var d = DateTimeOffset.FromUnixTimeSeconds(st.GetInt64()).UtcDateTime.Date;
-                if (d.Year != year) continue; var key = d.ToString("yyyy-MM-dd"); byDate[key] = byDate.GetValueOrDefault(key) + 1;
+                if (d.Year != year) continue;
+                var key = d.ToString("yyyy-MM-dd");
+                byDate[key] = byDate.GetValueOrDefault(key) + 1;
             }
-        var res = new List<ActivityDayDto>(); var today = DateTime.UtcNow.Date;
+        var res = new List<ActivityDayDto>();
+        var today = DateTime.UtcNow.Date;
         for (var d = new DateTime(year, 1, 1); d <= today; d = d.AddDays(1))
             res.Add(new ActivityDayDto { Date = d.ToString("yyyy-MM-dd"), Count = byDate.GetValueOrDefault(d.ToString("yyyy-MM-dd")) });
         return res;
@@ -317,9 +488,13 @@ public class OpenDotaService
     {
         var peersResp = await GetJson($"players/{accountId}/peers?date={days}");
         if (!peersResp.HasValue || peersResp.Value.ValueKind != JsonValueKind.Array) return;
-        var topPeers = peersResp.Value.EnumerateArray().OrderByDescending(p => GetInt(p, "with_games")).Take(5).ToList();
-        var tasks = topPeers.Select(async p => {
-            var peerId = GetLong(p, "account_id"); var games = GetInt(p, "with_games"); var wins = GetInt(p, "with_win");
+        var topPeers = peersResp.Value.EnumerateArray()
+            .OrderByDescending(p => GetInt(p, "with_games")).Take(5).ToList();
+        var tasks = topPeers.Select(async p =>
+        {
+            var peerId = GetLong(p, "account_id");
+            var games = GetInt(p, "with_games");
+            var wins = GetInt(p, "with_win");
             string name = "Unknown"; string? avatar = null;
             try
             {
@@ -327,11 +502,23 @@ public class OpenDotaService
                 if (ir.IsSuccessStatusCode)
                 {
                     var i = await ir.Content.ReadFromJsonAsync<JsonElement>();
-                    if (i.TryGetProperty("profile", out var pr)) { if (pr.TryGetProperty("personaname", out var n)) name = n.GetString() ?? "Unknown"; if (pr.TryGetProperty("avatarfull", out var a)) avatar = a.GetString(); }
+                    if (i.TryGetProperty("profile", out var pr))
+                    {
+                        if (pr.TryGetProperty("personaname", out var n)) name = n.GetString() ?? "Unknown";
+                        if (pr.TryGetProperty("avatarfull", out var a)) avatar = a.GetString();
+                    }
                 }
             }
             catch { }
-            return new PeerStatsDto { AccountId = peerId, PersonaName = name, AvatarUrl = avatar, Games = games, Wins = wins, Winrate = games > 0 ? Math.Round((double)wins / games * 100, 1) : 0 };
+            return new PeerStatsDto
+            {
+                AccountId = peerId,
+                PersonaName = name,
+                AvatarUrl = avatar,
+                Games = games,
+                Wins = wins,
+                Winrate = games > 0 ? Math.Round((double)wins / games * 100, 1) : 0
+            };
         });
         r.TopPeers = (await Task.WhenAll(tasks)).ToList();
     }
@@ -340,20 +527,34 @@ public class OpenDotaService
     {
         var arr = await GetJson($"players/{accountId}/matches?date={days}&project=hero_id,player_slot,radiant_win,kills,deaths,assists");
         if (!arr.HasValue || arr.Value.ValueKind != JsonValueKind.Array) return;
-        double k = 0, d = 0, a = 0; int n = 0; var hg = new Dictionary<int, (int g, int w)>();
+        double k = 0, d = 0, a = 0; int n = 0;
+        var hg = new Dictionary<int, (int g, int w)>();
         foreach (var m in arr.Value.EnumerateArray())
         {
             k += GetInt(m, "kills"); d += GetInt(m, "deaths"); a += GetInt(m, "assists"); n++;
-            var hid = GetInt(m, "hero_id"); var won = (GetInt(m, "player_slot") < 128) == GetBool(m, "radiant_win");
-            if (!hg.TryGetValue(hid, out var cur)) cur = (0, 0); hg[hid] = (cur.g + 1, cur.w + (won ? 1 : 0));
+            var hid = GetInt(m, "hero_id");
+            var won = (GetInt(m, "player_slot") < 128) == GetBool(m, "radiant_win");
+            if (!hg.TryGetValue(hid, out var cur)) cur = (0, 0);
+            hg[hid] = (cur.g + 1, cur.w + (won ? 1 : 0));
         }
-        if (n == 0) return; r.UniqueHeroes = hg.Count;
+        if (n == 0) return;
+        r.UniqueHeroes = hg.Count;
         r.AvgKills = Math.Round(k / n, 2); r.AvgDeaths = Math.Round(d / n, 2); r.AvgAssists = Math.Round(a / n, 2);
         r.AvgKda = Math.Round(d / n > 0 ? (k / n + a / n) / (d / n) : k / n + a / n, 2);
         var map = await GetHeroMap();
-        r.TopHeroes = hg.OrderByDescending(x => x.Value.g).Take(5).Select(x => {
+        r.TopHeroes = hg.OrderByDescending(x => x.Value.g).Take(5).Select(x =>
+        {
             var meta = map.GetValueOrDefault(x.Key, new HeroInfo { Name = "Unknown", ImgPath = "", PrimaryAttr = "all" });
-            return new HeroStatsDto { HeroId = x.Key, HeroName = meta.Name, HeroImage = $"/api/v1/hero-image/{x.Key}", PrimaryAttr = meta.PrimaryAttr, Games = x.Value.g, Wins = x.Value.w, Winrate = Math.Round((double)x.Value.w / x.Value.g * 100, 1) };
+            return new HeroStatsDto
+            {
+                HeroId = x.Key,
+                HeroName = meta.Name,
+                HeroImage = $"/api/v1/hero-image/{x.Key}",
+                PrimaryAttr = meta.PrimaryAttr,
+                Games = x.Value.g,
+                Wins = x.Value.w,
+                Winrate = Math.Round((double)x.Value.w / x.Value.g * 100, 1)
+            };
         }).ToList();
     }
 
@@ -362,7 +563,8 @@ public class OpenDotaService
         var arr = await GetJson($"players/{accountId}/matches?date={days}&win={win}&sort=duration&limit=1&project=duration");
         if (arr.HasValue && arr.Value.ValueKind == JsonValueKind.Array)
             foreach (var m in arr.Value.EnumerateArray())
-                if (m.TryGetProperty("duration", out var dur) && dur.ValueKind == JsonValueKind.Number) return dur.GetInt64();
+                if (m.TryGetProperty("duration", out var dur) && dur.ValueKind == JsonValueKind.Number)
+                    return dur.GetInt64();
         return null;
     }
 
@@ -374,21 +576,27 @@ public class OpenDotaService
         {
             if (_heroMap != null) return _heroMap;
             var resp = await _httpClient.GetAsync("heroStats");
-            var list = resp.IsSuccessStatusCode ? await resp.Content.ReadFromJsonAsync<List<JsonElement>>() ?? new() : new List<JsonElement>();
-            _heroMap = list.Where(h => h.TryGetProperty("id", out _) && h.TryGetProperty("localized_name", out _))
-                .ToDictionary(h => h.GetProperty("id").GetInt32(), h => {
-                    var roles = new List<string>();
-                    if (h.TryGetProperty("roles", out var rr) && rr.ValueKind == JsonValueKind.Array)
-                        foreach (var x in rr.EnumerateArray()) if (x.ValueKind == JsonValueKind.String) roles.Add(x.GetString()!);
-                    return new HeroInfo
+            var list = resp.IsSuccessStatusCode
+                ? await resp.Content.ReadFromJsonAsync<List<JsonElement>>() ?? new() : new List<JsonElement>();
+            _heroMap = list
+                .Where(h => h.TryGetProperty("id", out _) && h.TryGetProperty("localized_name", out _))
+                .ToDictionary(
+                    h => h.GetProperty("id").GetInt32(),
+                    h =>
                     {
-                        Name = h.GetProperty("localized_name").GetString() ?? "Unknown",
-                        PrimaryAttr = h.TryGetProperty("primary_attr", out var pa) ? pa.GetString() ?? "all" : "all",
-                        AttackType = h.TryGetProperty("attack_type", out var at) ? at.GetString() ?? "Melee" : "Melee",
-                        ImgPath = h.TryGetProperty("img", out var img) ? img.GetString() ?? "" : "",
-                        Roles = roles
-                    };
-                });
+                        var roles = new List<string>();
+                        if (h.TryGetProperty("roles", out var rr) && rr.ValueKind == JsonValueKind.Array)
+                            foreach (var x in rr.EnumerateArray())
+                                if (x.ValueKind == JsonValueKind.String) roles.Add(x.GetString()!);
+                        return new HeroInfo
+                        {
+                            Name = h.GetProperty("localized_name").GetString() ?? "Unknown",
+                            PrimaryAttr = h.TryGetProperty("primary_attr", out var pa) ? pa.GetString() ?? "all" : "all",
+                            AttackType = h.TryGetProperty("attack_type", out var at) ? at.GetString() ?? "Melee" : "Melee",
+                            ImgPath = h.TryGetProperty("img", out var img) ? img.GetString() ?? "" : "",
+                            Roles = roles
+                        };
+                    });
         }
         finally { HeroLock.Release(); }
         return _heroMap;
@@ -401,23 +609,31 @@ public class OpenDotaService
             try
             {
                 var resp = await _httpClient.GetAsync(path);
-                if (resp.IsSuccessStatusCode) return await resp.Content.ReadFromJsonAsync<JsonElement>();
+                if (resp.IsSuccessStatusCode)
+                    return await resp.Content.ReadFromJsonAsync<JsonElement>();
                 _logger.LogWarning("OpenDota {Path} → {Status} (попытка {A})", path, (int)resp.StatusCode, attempt);
                 if ((int)resp.StatusCode == 429) await Task.Delay(1500 * attempt);
-                else if (attempt < 3) await Task.Delay(800); else return null;
+                else if (attempt < 3) await Task.Delay(800);
+                else return null;
             }
             catch (Exception ex)
             {
                 _logger.LogWarning("OpenDota {Path} ошибка {A}: {Msg}", path, attempt, ex.Message);
-                if (attempt == 3) return null; await Task.Delay(800);
+                if (attempt == 3) return null;
+                await Task.Delay(800);
             }
         }
         return null;
     }
 
-    private static int GetInt(JsonElement e, string p) => e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : 0;
-    private static long GetLong(JsonElement e, string p) => e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt64() : 0;
-    private static double GetDouble(JsonElement e, string p) => e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : 0;
-    private static bool GetBool(JsonElement e, string p) => e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.True;
-    private static string GetString(JsonElement e, string p) => e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
+    private static int GetInt(JsonElement e, string p) =>
+        e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : 0;
+    private static long GetLong(JsonElement e, string p) =>
+        e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt64() : 0;
+    private static double GetDouble(JsonElement e, string p) =>
+        e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : 0;
+    private static bool GetBool(JsonElement e, string p) =>
+        e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.True;
+    private static string GetString(JsonElement e, string p) =>
+        e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
 }

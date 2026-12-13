@@ -8,7 +8,7 @@ var httpClient = new HttpClient(new HttpClientHandler
     AutomaticDecompression = System.Net.DecompressionMethods.GZip | System.Net.DecompressionMethods.Deflate,
     ServerCertificateCustomValidationCallback = (_, _, _, _) => true
 })
-{ Timeout = TimeSpan.FromSeconds(20) };
+{ Timeout = TimeSpan.FromSeconds(25) };
 
 builder.Services.AddHttpClient<OpenDotaService>(c =>
 {
@@ -32,9 +32,8 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.AllowAnyOrigin().AllowAn
 
 var app = builder.Build();
 
-app.UseCors();
+app.UseDefaultFiles();
 app.UseStaticFiles();
-app.MapGet("/", () => Results.Redirect("/index.html"));
 
 app.MapGet("/api/v1/wrapped/{steamId}", async (string steamId, int? year, OpenDotaService svc) =>
 {
@@ -48,33 +47,107 @@ app.MapGet("/api/v1/wrapped/{steamId}", async (string steamId, int? year, OpenDo
 
 app.MapGet("/api/v1/trends/{steamId64}", async (string steamId64, int? limit, OpenDotaService svc) =>
 {
-    try { var acc = SteamIdConverter.ToAccountId(steamId64); var lim = limit is 100 ? 100 : 25; return Results.Ok(await svc.GetTrendsAsync(acc, lim)); }
+    try
+    {
+        var acc = SteamIdConverter.ToAccountId(steamId64);
+        var lim = limit is 100 ? 100 : 25;
+        return Results.Ok(await svc.GetTrendsAsync(acc, lim));
+    }
     catch (Exception ex) { return Results.Problem(detail: ex.Message, statusCode: 500); }
 });
 
-// Резолв vanity-ссылки (/id/ник или /profiles/ник) → SteamID64 через steamcommunity (бэк с VPN)
+// Резолв vanity-ссылки / ник → SteamID64 через steamid.xyz
 app.MapGet("/api/v1/resolve", async (string input, CancellationToken ct) =>
 {
-    if (string.IsNullOrWhiteSpace(input)) return Results.BadRequest(new { error = "Пустой ввод" });
-    var m = Regex.Match(input, @"(?:/id/|/profiles/)([A-Za-z0-9_]+)");
-    if (!m.Success) return Results.BadRequest(new { error = "Не распознана ссылка профиля" });
-    var vanity = m.Groups[1].Value;
-    if (long.TryParse(vanity, out var num) && vanity.Length == 17)
-        return Results.Ok(new { steamId64 = vanity });
+    if (string.IsNullOrWhiteSpace(input))
+        return Results.BadRequest(new { error = "Пустой ввод" });
+
+    // 1) Если уже SteamID64 (17 цифр, начинается с 7656) — возвращаем как есть
+    var mNum = Regex.Match(input, @"(7656\d{13})");
+    if (mNum.Success)
+        return Results.Ok(new { steamId64 = mNum.Groups[1].Value });
+
+    // 2) Иначе ищем vanity-ник в ссылке
+    var mVanity = Regex.Match(input, @"(?:/id/|/profiles/)([A-Za-z0-9_.]{2,})");
+    if (!mVanity.Success)
+        return Results.BadRequest(new { error = "Не распознана ссылка. Формат: /id/ник или /profiles/76561198..." });
+
+    Console.WriteLine($"[resolve] Пытаемся резолвить: {mVanity.Groups[1].Value}");
+
+    // 3) Пробуем steamid.xyz
     try
     {
-        var html = await httpClient.GetStringAsync($"https://steamcommunity.com/id/{vanity}/", ct);
-        var mm = Regex.Match(html, @"steamcommunity\.com/profiles/(\d{17})");
-        if (mm.Success) return Results.Ok(new { steamId64 = mm.Groups[1].Value });
+        var url = $"https://steamid.xyz/{Uri.EscapeDataString(input)}";
+        Console.WriteLine($"[resolve] Запрос к: {url}");
+
+        using var req = new HttpRequestMessage(HttpMethod.Get, url);
+        req.Headers.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
+        req.Headers.Add("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8");
+        req.Headers.Add("Accept-Language", "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7");
+
+        using var resp = await httpClient.SendAsync(req, ct);
+        Console.WriteLine($"[resolve] Ответ: {(int)resp.StatusCode} {resp.StatusCode}");
+
+        if (resp.IsSuccessStatusCode)
+        {
+            var html = await resp.Content.ReadAsStringAsync(ct);
+            Console.WriteLine($"[resolve] Получено HTML: {html.Length} символов");
+
+            // Ищем SteamID64 в разных местах HTML
+            // Вариант 1: в meta description
+            var mMeta = Regex.Match(html, @"content=""[^""]*7656\d{13}[^""]*""");
+            if (mMeta.Success)
+            {
+                var mSidMeta = Regex.Match(mMeta.Value, @"7656\d{13}");
+                if (mSidMeta.Success)
+                {
+                    Console.WriteLine($"[resolve] Найдено в meta: {mSidMeta.Value}");
+                    return Results.Ok(new { steamId64 = mSidMeta.Value });
+                }
+            }
+
+            // Вариант 2: в title
+            var mTitle = Regex.Match(html, @"<title>[^<]*7656\d{13}[^<]*</title>");
+            if (mTitle.Success)
+            {
+                var mSidTitle = Regex.Match(mTitle.Value, @"7656\d{13}");
+                if (mSidTitle.Success)
+                {
+                    Console.WriteLine($"[resolve] Найдено в title: {mSidTitle.Value}");
+                    return Results.Ok(new { steamId64 = mSidTitle.Value });
+                }
+            }
+
+            // Вариант 3: просто ищем первое вхождение 7656XXXXXXXXXXXXXXX
+            var mSid = Regex.Match(html, @"7656\d{13}");
+            if (mSid.Success)
+            {
+                Console.WriteLine($"[resolve] Найдено в HTML: {mSid.Value}");
+                return Results.Ok(new { steamId64 = mSid.Value });
+            }
+
+            Console.WriteLine($"[resolve] SteamID64 не найден в HTML");
+            return Results.NotFound(new { error = "Ник не найден на steamid.xyz. Проверьте правильность написания." });
+        }
+        else
+        {
+            Console.WriteLine($"[resolve] steamid.xyz вернул ошибку: {(int)resp.StatusCode}");
+            return Results.Problem(detail: $"steamid.xyz вернул {(int)resp.StatusCode}. Попробуйте напрямую steamid.xyz", statusCode: 502);
+        }
     }
-    catch (Exception ex) { Console.WriteLine($"[resolve] {ex.Message}"); }
-    return Results.NotFound(new { error = "Не удалось определить SteamID64 по нику. Узнайте его на steamid.xyz" });
+    catch (Exception ex)
+    {
+        Console.WriteLine($"[resolve] Ошибка при запросе к steamid.xyz: {ex.Message}");
+        Console.WriteLine($"[resolve] Stack: {ex.StackTrace}");
+        return Results.Problem(detail: $"Не удалось связаться с steamid.xyz: {ex.Message}. Узнайте ID на https://steamid.xyz", statusCode: 502);
+    }
 });
 
 app.MapGet("/api/v1/hero-image/{heroId:int}", async (int heroId, HeroCacheService cache, IWebHostEnvironment env, CancellationToken ct) =>
 {
     var localPath = Path.Combine(env.WebRootPath, "heroes", $"{heroId}.png");
-    if (File.Exists(localPath)) return Results.File(await File.ReadAllBytesAsync(localPath, ct), "image/png");
+    if (File.Exists(localPath))
+        return Results.File(await File.ReadAllBytesAsync(localPath, ct), "image/png");
     var url = await cache.GetPortraitUrl(heroId, ct);
     if (string.IsNullOrEmpty(url)) return Results.NotFound();
     try
@@ -106,7 +179,11 @@ app.MapGet("/api/v1/rank-image/{rankIndex:int}", async (int rankIndex, IWebHostE
         if (resp.IsSuccessStatusCode)
         {
             var bytes = await resp.Content.ReadAsByteArrayAsync(ct);
-            if (bytes.Length > 0) { try { Directory.CreateDirectory(Path.GetDirectoryName(localPath)!); await File.WriteAllBytesAsync(localPath, bytes, ct); } catch { } return Results.File(bytes, "image/png"); }
+            if (bytes.Length > 0)
+            {
+                try { Directory.CreateDirectory(Path.GetDirectoryName(localPath)!); await File.WriteAllBytesAsync(localPath, bytes, ct); } catch { }
+                return Results.File(bytes, "image/png");
+            }
         }
     }
     catch (Exception ex) { Console.WriteLine($"[rank-image] {rankIndex}: {ex.Message}"); }
@@ -125,7 +202,11 @@ app.MapGet("/api/v1/rank-star/{starIndex:int}", async (int starIndex, IWebHostEn
         if (resp.IsSuccessStatusCode)
         {
             var bytes = await resp.Content.ReadAsByteArrayAsync(ct);
-            if (bytes.Length > 0) { try { Directory.CreateDirectory(Path.GetDirectoryName(localPath)!); await File.WriteAllBytesAsync(localPath, bytes, ct); } catch { } return Results.File(bytes, "image/png"); }
+            if (bytes.Length > 0)
+            {
+                try { Directory.CreateDirectory(Path.GetDirectoryName(localPath)!); await File.WriteAllBytesAsync(localPath, bytes, ct); } catch { }
+                return Results.File(bytes, "image/png");
+            }
         }
     }
     catch (Exception ex) { Console.WriteLine($"[rank-star] {starIndex}: {ex.Message}"); }

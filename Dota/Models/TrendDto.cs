@@ -23,7 +23,7 @@ public class TrendMatchDto
     public long MatchId { get; set; }
     public bool Won { get; set; }
     public int HeroId { get; set; }
-    public int LaneRole { get; set; }   // 1=Safe,2=Mid,3=Off,4=Support (предсказанная)
+    public int LaneRole { get; set; }
     public int PartySize { get; set; }
     public int GameMode { get; set; }
 }
@@ -32,7 +32,7 @@ public class TrendDto
 {
     public int Limit { get; set; }
     public double Winrate { get; set; }
-    public int LaneSafe { get; set; }   // кол-во игр по позициям (как у STRATZ)
+    public int LaneSafe { get; set; }
     public int LaneMid { get; set; }
     public int LaneOff { get; set; }
     public int LaneSupport { get; set; }
