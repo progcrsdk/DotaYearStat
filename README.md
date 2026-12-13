@@ -68,7 +68,7 @@ https://steamcommunity.com/profiles/76561198265501234
                                     это и есть SteamID64
 ```
 
-> ⚠️ Ссылки вида `steamcommunity.com/id/никнейм/` **не поддерживаются** — нужен именно числовой ID из `/profiles/`.
+> ⚠️ С недавнего времени ссылки вида `steamcommunity.com/id/никнейм/` **поддерживаются**.
 
 ---
 
