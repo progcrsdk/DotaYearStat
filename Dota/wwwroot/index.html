@@ -11,7 +11,7 @@
             --line: rgba(255,255,255,.1);
             --accent: #e94560;
             --accent2: #7c3aed;
-            --txt: #e8ecf5;
+            --txt: #e8ecf5
         }
 
         * {
@@ -58,8 +58,7 @@
             gap: 12px
         }
 
-        input {
-            flex: 1;
+        input, select {
             padding: 16px;
             border: 2px solid var(--line);
             border-radius: 14px;
@@ -70,9 +69,18 @@
             transition: .2s
         }
 
-            input:focus {
+        input {
+            flex: 1;
+            min-width: 0
+        }
+
+            input:focus, select:focus {
                 border-color: var(--accent)
             }
+
+        select option {
+            background: #1a2440
+        }
 
         button {
             padding: 16px 30px;
@@ -89,6 +97,13 @@
             button:hover {
                 transform: translateY(-2px);
                 box-shadow: 0 10px 26px rgba(233,69,96,.5)
+            }
+
+            button:disabled {
+                opacity: .6;
+                cursor: wait;
+                transform: none;
+                box-shadow: none
             }
 
         .hint {
@@ -232,12 +247,6 @@
             align-items: center
         }
 
-        @media(max-width:860px) {
-            .two {
-                grid-template-columns: 1fr
-            }
-        }
-
         .chart-box {
             text-align: center
         }
@@ -311,17 +320,11 @@
                 opacity: .7;
                 line-height: 1.4
             }
-        /* ===== Блок героев: две колонки ===== */
+
         .heroes-split {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 24px
-        }
-
-        @media(max-width:860px) {
-            .heroes-split {
-                grid-template-columns: 1fr
-            }
         }
 
         .heroes-col h4 {
@@ -333,7 +336,7 @@
             gap: 8px
         }
 
-        .hero-row {
+        .hero-row, .peer-row {
             display: flex;
             align-items: center;
             gap: 14px;
@@ -344,7 +347,7 @@
             transition: .2s
         }
 
-            .hero-row:hover {
+            .hero-row:hover, .peer-row:hover {
                 background: rgba(255,255,255,.08)
             }
 
@@ -422,7 +425,7 @@
                 border-radius: 4px
             }
 
-        .hero-stats {
+        .hero-stats, .pstats {
             font-size: 12px;
             opacity: .65;
             display: flex;
@@ -430,68 +433,36 @@
             flex-wrap: wrap
         }
 
-            .hero-stats .wr {
-                color: #22c55e;
-                font-weight: 600
-            }
-
-                .hero-stats .wr.bad {
-                    color: #e94560
-                }
-        /* ===== Союзники ===== */
-        .peer-row {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 12px;
-            border-radius: 14px;
-            background: rgba(255,255,255,.04);
-            margin-bottom: 10px;
-            transition: .2s
+        .wr {
+            color: #22c55e;
+            font-weight: 600
         }
 
-            .peer-row:hover {
-                background: rgba(255,255,255,.08)
+            .wr.bad {
+                color: #e94560
             }
 
-            .peer-row img {
-                width: 56px;
-                height: 56px;
-                border-radius: 50%;
-                object-fit: cover;
-                border: 2px solid var(--line)
-            }
+        .peer-row img {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--line)
+        }
 
         .peer-mid {
             flex: 1;
             min-width: 0
         }
 
-            .peer-mid .pname {
-                font-weight: 700;
-                font-size: 1em;
-                margin-bottom: 4px;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap
-            }
-
-            .peer-mid .pstats {
-                font-size: 12px;
-                opacity: .65;
-                display: flex;
-                gap: 10px;
-                flex-wrap: wrap
-            }
-
-                .peer-mid .pstats .wr {
-                    color: #22c55e;
-                    font-weight: 600
-                }
-
-                    .peer-mid .pstats .wr.bad {
-                        color: #e94560
-                    }
+        .pname {
+            font-weight: 700;
+            font-size: 1em;
+            margin-bottom: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
 
         .peer-games {
             font-size: 1.3em;
@@ -500,6 +471,34 @@
             min-width: 48px;
             text-align: right
         }
+
+        .role-row {
+            display: grid;
+            grid-template-columns: 170px 1fr 56px;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: rgba(255,255,255,.04);
+            margin-bottom: 10px
+        }
+
+            .role-row .rname {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-weight: 600
+            }
+
+            .role-row .pct {
+                text-align: right;
+                font-weight: 800;
+                color: var(--accent)
+            }
+
+            .role-row .bar {
+                margin: 0
+            }
 
         h3.sec {
             margin-bottom: 18px;
@@ -554,7 +553,6 @@
             }
 
             .heat-months .tick {
-                position: absolute;
                 top: -5px;
                 width: 1px;
                 height: 7px;
@@ -578,6 +576,40 @@
                 border-radius: 3px;
                 display: inline-block
             }
+
+        @media(max-width:860px) {
+            .two, .heroes-split {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media(max-width:600px) {
+            body {
+                padding: 16px
+            }
+
+            .row {
+                flex-wrap: wrap
+            }
+
+                .row button, .row select {
+                    width: 100%
+                }
+
+            .role-row {
+                grid-template-columns: 1fr 48px
+            }
+
+                .role-row .bar {
+                    grid-column: 1/-1;
+                    order: 3
+                }
+
+            .hero-img {
+                width: 110px;
+                height: 62px
+            }
+        }
     </style>
 </head>
 <body>
@@ -585,12 +617,13 @@
         <div class="search">
             <h1>🎮 Dota 2 — Итоги года</h1>
             <div class="row">
-                <input id="steamUrl" placeholder="Ссылка на Steam профиль /profiles/76561198...">
-                <button onclick="loadStats()">Показать итоги</button>
+                <input id="steamUrl" placeholder="Ссылка на Steam профиль /profiles/76561198..." onkeydown="if(event.key==='Enter')loadStats()">
+                <select id="year" aria-label="Год"></select>
+                <button id="goBtn" onclick="loadStats()">Показать итоги</button>
             </div>
             <div class="hint">Поддерживается числовой SteamID64 из /profiles/</div>
             <div class="msg err" id="error"></div>
-            <div class="msg load" id="loading">⏳ Собираем статистику…</div>
+            <div class="msg load" id="loading">⏳ Собираем статистику… (первый запрос может занять до 20 секунд)</div>
         </div>
 
         <div class="panel" id="results">
@@ -635,33 +668,18 @@
 
         <div class="panel" id="heatPanel">
             <h3 class="sec">📅 Активность за год</h3>
-            <div class="heat-wrap">
-                <div class="heat-inner">
-                    <div class="heat" id="heat"></div>
-                    <div class="heat-months" id="heatMonths"></div>
-                </div>
-            </div>
+            <div class="heat-wrap"><div class="heat-inner"><div class="heat" id="heat"></div><div class="heat-months" id="heatMonths"></div></div></div>
             <div class="heat-legend">
                 Меньше
-                <i style="background:rgba(255,255,255,.05)"></i>
-                <i style="background:#16a34a55"></i>
-                <i style="background:#16a34a99"></i>
-                <i style="background:#22c55e"></i>
-                <i style="background:#4ade80"></i> Больше
+                <i style="background:rgba(255,255,255,.05)"></i><i style="background:#16a34a55"></i><i style="background:#16a34a99"></i><i style="background:#22c55e"></i><i style="background:#4ade80"></i> Больше
             </div>
         </div>
 
         <div class="panel" id="heroesPanel">
             <h3 class="sec">🏆 Самые играемые герои</h3>
             <div class="heroes-split">
-                <div class="heroes-col">
-                    <h4>📅 За этот год</h4>
-                    <div id="topHeroes"></div>
-                </div>
-                <div class="heroes-col">
-                    <h4>🏆 За всё время</h4>
-                    <div id="allTimeHeroes"></div>
-                </div>
+                <div class="heroes-col"><h4>📅 За этот год</h4><div id="topHeroes"></div></div>
+                <div class="heroes-col"><h4>🏆 За всё время</h4><div id="allTimeHeroes"></div></div>
             </div>
         </div>
 
@@ -677,7 +695,7 @@
     </div>
 
     <script>
-        // ===== SVG-иконки ролей (1-в-1 как на STRATZ, viewBox 0 0 24 24) =====
+        // ===== SVG-иконки ролей (viewBox 0 0 24 24) =====
         const roleIcons = {
             'Hard Support': `<svg viewBox="0 0 24 24" width="16" height="16"><path fill-rule="evenodd" clip-rule="evenodd" d="M18.442 17.96l2.167-1.289a1.216 1.216 0 011.286.03l1.929 1.278a.392.392 0 01.005.65c-1.77 1.219-8 5.371-10.743 5.371-.926 0-7.725-2.097-7.725-2.097V14.69h2.704c.883 0 1.741.27 2.46.777l1.635 1.152h3.671c.44 0 1.484 0 1.484 1.342 0 1.453-1.143 1.453-1.484 1.453h-5.395a.564.564 0 00-.565.56c0 .308.254.558.565.558h5.75s.82.006 1.473-.578c.414-.368.783-.972.783-1.993z" fill="#DEDEDE"/><path fill-rule="evenodd" clip-rule="evenodd" d="M4.399 14.667c0-.602-.494-1.09-1.1-1.09h-2.2c-.606 0-1.099.488-1.099 1.09v7.214c0 .602.493 1.09 1.099 1.09h2.2c.607 0 1.1-.488 1.1-1.09v-7.214z" fill="url(#wrist_hs)" fill-opacity="0.7"/><path fill-rule="evenodd" clip-rule="evenodd" d="M23.594 10.114a.142.142 0 00.002-.274c-1.165-.402-2.238-1.461-2.635-2.62a.142.142 0 00-.274 0c-.39 1.16-1.443 2.247-2.6 2.63a.141.141 0 00-.003.273c1.158.402 2.21 1.465 2.603 2.617a.142.142 0 00.274 0c.397-1.162 1.468-2.232 2.633-2.626zm-7.54-3.583a.215.215 0 00.158-.208.214.214 0 00-.157-.209c-1.774-.615-3.408-2.227-4.013-3.994a.213.213 0 00-.21-.158.214.214 0 00-.207.16c-.597 1.767-2.2 3.423-3.963 4.005a.216.216 0 00-.004.417c1.765.612 3.369 2.232 3.966 3.988.027.094.111.16.209.16a.214.214 0 00.207-.16c.606-1.77 2.24-3.401 4.014-4.001zm4.87-4.187a.11.11 0 00.08-.106.112.112 0 00-.08-.108c-.91-.314-1.749-1.142-2.058-2.048A.113.113 0 0018.76 0a.113.113 0 00-.108.082c-.306.908-1.128 1.758-2.032 2.055a.11.11 0 00-.082.106.109.109 0 00.08.108c.905.314 1.728 1.145 2.034 2.047a.11.11 0 00.108.08c.05 0 .093-.032.106-.08.31-.91 1.148-1.745 2.058-2.054z" fill="url(#sparks_hs)"/><defs><linearGradient id="wrist_hs" x1="2.199" y1="13.577" x2="2.199" y2="22.971" gradientUnits="userSpaceOnUse"><stop stop-color="#DEDEDE"/><stop offset="1" stop-color="#7B7373"/></linearGradient><linearGradient id="sparks_hs" x1="7.5" y1="0" x2="24" y2="13.5" gradientUnits="userSpaceOnUse"><stop stop-color="hsl(155,31%,48%)"/><stop offset="1" stop-color="hsl(158,78%,28%)"/></linearGradient></defs></svg>`,
             'Soft Support': `<svg viewBox="0 0 24 24" width="16" height="16"><path fill-rule="evenodd" clip-rule="evenodd" d="M18.442 18.141l2.167-1.25c.398-.23.898-.219 1.286.03l1.93 1.238a.373.373 0 01.005.63c-1.77 1.183-8 5.211-10.744 5.211-.926 0-7.725-2.034-7.725-2.034v-6.999h2.704c.881 0 1.741.265 2.46.755l1.635 1.117h3.671c.438 0 1.482 0 1.482 1.302 0 1.41-1.14 1.41-1.482 1.41h-5.395a.555.555 0 00-.565.543c0 .3.254.543.565.543h5.75s.82.004 1.473-.56c.414-.359.783-.944.783-1.936z" fill="#DEDEDE"/><path fill-rule="evenodd" clip-rule="evenodd" d="M4.399 15.02c0-.583-.494-1.058-1.1-1.058h-2.2c-.606 0-1.099.475-1.099 1.059v6.998c0 .583.493 1.057 1.099 1.057h2.2c.606 0 1.1-.474 1.1-1.057v-6.998z" fill="url(#wrist_ss)" fill-opacity="0.7"/><path fill-rule="evenodd" clip-rule="evenodd" d="M20.895 6.395a.32.32 0 00-.202-.246.336.336 0 00-.32.043c-.91.64-1.942.965-1.942.965.04-3.622-2.211-5.914-5.873-7.13a.51.51 0 00-.541.141.463.463 0 00-.065.537c.833 1.5 1.205 2.868 1.068 4.825 0 0-.924-.426-1.26-1.51a.314.314 0 00-.205-.21.344.344 0 00-.3.043c-3.528 2.588-2.893 10.11 4.131 10.11 5.095 0 5.928-4.594 5.51-7.568zm-5.31-.56a.14.14 0 00-.03-.152.149.149 0 00-.158-.03c-2.764 1.222-3.878 6.061-.325 6.061 3.384 0 2.143-3.47.852-4.149a.111.111 0 00-.116.01.108.108 0 00-.05.106c.065.512-.148.819-.686.779-.209-.812.152-1.83.513-2.624z" fill="url(#flame_ss)"/><defs><linearGradient id="wrist_ss" x1="2.199" y1="13.962" x2="2.199" y2="23.076" gradientUnits="userSpaceOnUse"><stop stop-color="#DEDEDE"/><stop offset="1" stop-color="#7B7373"/></linearGradient><linearGradient id="flame_ss" x1="20.109" y1="0" x2="10.053" y2="15.082" gradientUnits="userSpaceOnUse"><stop stop-color="hsl(29,76%,39%)"/><stop offset="1" stop-color="hsl(335,58%,51%)"/></linearGradient></defs></svg>`,
@@ -686,158 +704,169 @@
             'Off Lane': `<svg viewBox="0 0 24 24" width="16" height="16"><path fill-rule="evenodd" clip-rule="evenodd" d="M.75 3.3C.75 1.892 1.84.75 3.187.75H20.81c1.347 0 2.441 1.142 2.441 2.55v7.52a8.265 8.265 0 01-.803 3.56C20.953 17.45 17.43 23.25 12 23.25c-5.432 0-8.957-5.8-10.444-8.878a8.259 8.259 0 01-.799-3.553A2510.5 2510.5 0 01.75 3.3zm14.198 2.2a.509.509 0 00-.014-.482.462.462 0 00-.4-.238h-2.48a.469.469 0 00-.41.25c-.558 1.048-2.711 5.076-3.464 6.484-.054.1-.05.223.004.324.058.1.162.162.274.162h2.196c.169 0 .324.094.414.245.086.151.09.338.01.497-.64 1.242-1.93 3.75-2.646 5.148a.16.16 0 00.044.198c.06.046.144.04.198-.018 1.67-1.815 5.673-6.156 7.095-7.697a.338.338 0 00.061-.357.31.31 0 00-.288-.198h-2.008a.477.477 0 01-.407-.24.514.514 0 01-.011-.49c.49-.958 1.343-2.634 1.832-3.588z" fill="url(#shield_off)"/><defs><linearGradient id="shield_off" x1="12" y1="0.75" x2="12" y2="23.25" gradientUnits="userSpaceOnUse"><stop stop-color="hsl(33,79%,46%)"/><stop offset="1" stop-color="hsl(34,82%,36%)"/></linearGradient></defs></svg>`
         };
 
-        function getRoleIcon(roleName) {
-            return roleIcons[roleName] || '';
+        // ===== Хелперы =====
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const num = (v, d = 0) => Number.isFinite(+v) ? +v : d;
+        const $ = id => document.getElementById(id);
+        const AVATAR_FALLBACK = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23334155'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%2394a3b8'/%3E%3Cpath d='M10 60c3-14 15-20 22-20s19 6 22 20z' fill='%2394a3b8'/%3E%3C/svg%3E";
+        // Разбор YYYY-MM-DD строго в UTC, чтобы дни не «плыли» из-за часового пояса
+        const parseD = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+        // Canvas с учётом плотности пикселей (чёткий на Retina)
+        function setupCanvas(c, w, h) {
+            const d = window.devicePixelRatio || 1;
+            c.width = w * d; c.height = h * d; c.style.width = w + 'px';
+            const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0);
+            return x;
         }
 
+        const roleAlias = { 'safe': 'Safe Lane', 'safe lane': 'Safe Lane', 'carry': 'Safe Lane', 'mid': 'Mid Lane', 'mid lane': 'Mid Lane', 'off': 'Off Lane', 'off lane': 'Off Lane', 'offlane': 'Off Lane', 'soft': 'Soft Support', 'soft support': 'Soft Support', 'hard': 'Hard Support', 'hard support': 'Hard Support' };
+        let iconSeq = 0;
+        function getRoleIcon(name) {
+            const svg = roleIcons[roleAlias[String(name || '').toLowerCase()] || name];
+            if (!svg) return '';
+            const n = ++iconSeq; // уникальные id градиентов при каждой вставке
+            return svg.replace(/id="([^"]+)"/g, `id="$1_${n}"`).replace(/url\(#([^)]+)\)/g, `url(#$1_${n})`);
+        }
+
+        const yearSel = $('year');
+        for (let y = new Date().getFullYear(); y >= 2016; y--) yearSel.add(new Option(y, y));
+
+        // ===== Рендер карточек =====
         function heroAvatar(h) {
             const colors = { str: ['#a93226', '#e74c3c'], agi: ['#1e8449', '#2ecc71'], int: ['#1f618d', '#3498db'], all: ['#6c3483', '#9b59b6'] };
-            const [c1, c2] = colors[(h.primaryAttr || 'all').toLowerCase()] || colors.all;
-            const ini = (h.heroName || '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+            const [c1, c2] = colors[String(h.primaryAttr || 'all').toLowerCase()] || colors.all;
+            const ini = String(h.heroName || '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
             return `<div class="hero-img" style="background:linear-gradient(135deg,${c1},${c2})">
-        <span class="init">${ini}</span><span class="badge">${(h.primaryAttr || '').toUpperCase()}</span>
-        <img src="${h.heroImage}" onerror="this.remove()" alt="${h.heroName}"></div>`;
+          <span class="init">${esc(ini)}</span><span class="badge">${esc(String(h.primaryAttr || '').toUpperCase())}</span>
+          <img src="${esc(h.heroImage)}" onerror="this.remove()" alt="${esc(h.heroName)}"></div>`;
         }
 
         function renderHero(h) {
-            const wrClass = h.winrate >= 50 ? 'wr' : 'wr bad';
+            const wr = num(h.winrate), cls = wr >= 50 ? 'wr' : 'wr bad';
             return `<div class="hero-row">
-        ${heroAvatar(h)}
-        <div class="hero-mid">
-          <div class="name">${getRoleIcon(h.role || '')} ${h.heroName}</div>
-          <div class="bar"><i style="width:${h.winrate}%"></i></div>
-          <div class="hero-stats">
-            <span>${h.games} игр</span>
-            <span>${h.wins} побед</span>
-            <span class="${wrClass}">${h.winrate}% WR</span>
-          </div>
-        </div>
-      </div>`;
+          ${heroAvatar(h)}
+          <div class="hero-mid">
+            <div class="name">${getRoleIcon(h.role || '')} ${esc(h.heroName)}</div>
+            <div class="bar"><i style="width:${wr}%"></i></div>
+            <div class="hero-stats"><span>${num(h.games)} игр</span><span>${num(h.wins)} побед</span><span class="${cls}">${wr}% WR</span></div>
+          </div></div>`;
         }
 
         function renderPeer(p) {
-            const wrClass = p.winrate >= 50 ? 'wr' : 'wr bad';
+            const wr = num(p.winrate), cls = wr >= 50 ? 'wr' : 'wr bad';
             return `<div class="peer-row">
-        <img src="${p.avatarUrl || 'https://via.placeholder.com/56'}" alt="">
-        <div class="peer-mid">
-          <div class="pname">${p.personaName}</div>
-          <div class="pstats">
-            <span>${p.games} игр</span>
-            <span>${p.wins} побед</span>
-            <span class="${wrClass}">${p.winrate}% WR</span>
+          <img src="${esc(p.avatarUrl) || AVATAR_FALLBACK}" onerror="this.onerror=null;this.src=AVATAR_FALLBACK" alt="">
+          <div class="peer-mid">
+            <div class="pname">${esc(p.personaName)}</div>
+            <div class="pstats"><span>${num(p.games)} игр</span><span>${num(p.wins)} побед</span><span class="${cls}">${wr}% WR</span></div>
           </div>
-        </div>
-        <div class="peer-games">${p.games}</div>
-      </div>`;
+          <div class="peer-games">${num(p.games)}</div></div>`;
         }
 
+        // ===== Загрузка =====
         async function loadStats() {
-            const url = document.getElementById('steamUrl').value.trim();
-            const err = document.getElementById('error'), load = document.getElementById('loading');
-            err.style.display = 'none'; document.querySelectorAll('.panel').forEach(p => p.style.display = 'none'); load.style.display = 'block';
+            const url = $('steamUrl').value.trim();
+            const err = $('error'), load = $('loading'), btn = $('goBtn');
+            err.style.display = 'none';
             try {
-                let sid;
-                if (url.includes('/profiles/')) { const m = url.match(/\/profiles\/(\d{17})/); sid = m ? m[1] : null; }
-                else if (/^\d{17}$/.test(url)) sid = url;
-                if (!sid) throw new Error('Нужен числовой SteamID64 из ссылки /profiles/');
-                const res = await fetch(`/api/v1/wrapped/${sid}`);
+                const sid = (url.match(/\/profiles\/(\d{17})/) || url.match(/^(\d{17})$/) || [])[1];
+                if (!sid) throw new Error(/\/id\//.test(url)
+                    ? 'Ссылки вида /id/никнейм не поддерживаются — нужна ссылка /profiles/<17 цифр>'
+                    : 'Нужен числовой SteamID64 из ссылки /profiles/');
+                document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
+                load.style.display = 'block'; btn.disabled = true;
+                const res = await fetch(`/api/v1/wrapped/${sid}?year=${yearSel.value}`);
                 const data = await res.json().catch(() => ({}));
-                if (!res.ok) throw new Error(data.error || data.detail || `Ошибка (${res.status})`);
+                if (!res.ok) throw new Error(
+                    res.status === 404 ? 'Профиль не найден или приватный (OpenDota его не видит)' :
+                        res.status === 429 ? 'Слишком много запросов к OpenDota, подожди минуту' :
+                            data.error || data.detail || `Ошибка (${res.status})`);
                 render(data);
             } catch (e) { err.textContent = '❌ ' + e.message; err.style.display = 'block'; }
-            finally { load.style.display = 'none'; }
+            finally { load.style.display = 'none'; btn.disabled = false; }
         }
 
         function render(s) {
-            document.getElementById('avatar').src = s.avatarUrl || 'https://via.placeholder.com/92';
-            document.getElementById('playerName').textContent = s.personaName;
+            $('avatar').src = s.avatarUrl || AVATAR_FALLBACK;
+            $('playerName').textContent = s.personaName || '';
 
-            const rd = document.getElementById('rankDisplay');
+            const rd = $('rankDisplay');
             if (s.rankTier && s.rankIndex > 0) {
-                const starsLayer = (!s.isImmortal && s.rankStars >= 1 && s.rankStars <= 5)
-                    ? `<image href="/api/v1/rank-star/${s.rankStars}" width="256" height="256"/>`
-                    : '';
+                const stars = (!s.isImmortal && s.rankStars >= 1 && s.rankStars <= 5)
+                    ? `<image href="/api/v1/rank-star/${num(s.rankStars)}" width="256" height="256"/>` : '';
                 rd.innerHTML = `
-          <svg class="medal" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
-            <image href="/api/v1/rank-image/${s.rankIndex}" width="256" height="256"/>
-            ${starsLayer}
-          </svg>
-          <div class="rank-text">
-            <div class="rank-name">${s.rankName}</div>
-            ${s.isImmortal ? '<div class="rank-sub">Leaderboard</div>' : ''}
-          </div>`;
+              <svg class="medal" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+                <image href="/api/v1/rank-image/${num(s.rankIndex)}" width="256" height="256"/>${stars}
+              </svg>
+              <div class="rank-text"><div class="rank-name">${esc(s.rankName)}</div>${s.isImmortal ? '<div class="rank-sub">Leaderboard</div>' : ''}</div>`;
             } else {
                 rd.innerHTML = '<div class="rank-name" style="opacity:.5">Unranked</div>';
             }
 
-            document.getElementById('totalMatches').textContent = s.totalMatches;
-            document.getElementById('wins').textContent = s.wins;
-            document.getElementById('losses').textContent = s.losses;
-            document.getElementById('kda').textContent = (s.avgKda || 0).toFixed(2);
-            document.getElementById('kdaDetail').textContent = `${s.avgKills}/${s.avgDeaths}/${s.avgAssists}`;
-            document.getElementById('uniqHeroes').textContent = s.uniqueHeroes || 0;
-            document.getElementById('results').style.display = 'block';
+            $('totalMatches').textContent = num(s.totalMatches);
+            $('wins').textContent = num(s.wins);
+            $('losses').textContent = num(s.losses);
+            $('kda').textContent = num(s.avgKda).toFixed(2);
+            $('kdaDetail').textContent = `${num(s.avgKills).toFixed(1)}/${num(s.avgDeaths).toFixed(1)}/${num(s.avgAssists).toFixed(1)}`;
+            $('uniqHeroes').textContent = num(s.uniqueHeroes);
+            $('results').style.display = 'block';
 
-            document.getElementById('achGrid').innerHTML = (s.achievements || []).map(a => `
-        <div class="ach" style="--c:${a.color}"><div class="ic">${a.icon}</div>
-        <div class="t">${a.title}</div><div class="d">${a.description}</div></div>`).join('');
-            document.getElementById('achPanel').style.display = 'block';
+            $('achGrid').innerHTML = (s.achievements || []).map(a => `
+          <div class="ach" style="--c:${esc(a.color)}"><div class="ic">${esc(a.icon)}</div>
+          <div class="t">${esc(a.title)}</div><div class="d">${esc(a.description)}</div></div>`).join('');
+            $('achPanel').style.display = 'block';
 
-            drawDonut(s.wins, s.losses);
-            document.getElementById('dWin').textContent = s.wins;
-            document.getElementById('dLoss').textContent = s.losses;
+            drawDonut(num(s.wins), num(s.losses));
+            $('dWin').textContent = num(s.wins);
+            $('dLoss').textContent = num(s.losses);
             drawRadar(s);
-            document.getElementById('charts').style.display = 'block';
+            $('charts').style.display = 'block';
 
             drawHeat(s.activity || []);
-            document.getElementById('heatPanel').style.display = 'block';
+            $('heatPanel').style.display = 'block';
 
-            // Герои за год
-            document.getElementById('topHeroes').innerHTML = (s.topHeroes || []).map(renderHero).join('') || '<div class="hint">Нет данных</div>';
-            // Герои за всё время
-            document.getElementById('allTimeHeroes').innerHTML = (s.allTimeTopHeroes || []).map(renderHero).join('') || '<div class="hint">Нет данных</div>';
-            document.getElementById('heroesPanel').style.display = 'block';
+            const none = '<div class="hint">Нет данных</div>';
+            $('topHeroes').innerHTML = (s.topHeroes || []).map(renderHero).join('') || none;
+            $('allTimeHeroes').innerHTML = (s.allTimeTopHeroes || []).map(renderHero).join('') || none;
+            $('heroesPanel').style.display = 'block';
 
-            // Союзники
-            document.getElementById('topPeers').innerHTML = (s.topPeers || []).map(renderPeer).join('') || '<div class="hint">Нет данных</div>';
-            document.getElementById('peersPanel').style.display = 'block';
+            $('topPeers').innerHTML = (s.topPeers || []).map(renderPeer).join('') || none;
+            $('peersPanel').style.display = 'block';
 
-            // Роли
-            document.getElementById('roleBars').innerHTML = (s.roleShares || []).map(r => `
-        <div class="role-row">
-          <div class="rname">${getRoleIcon(r.role)} ${r.role}</div>
-          <div class="bar"><i style="width:${r.share}%"></i></div>
-          <div class="pct">${r.share}%</div>
-        </div>`).join('') || '<div class="hint">Нет данных</div>';
-            document.getElementById('rolesPanel').style.display = 'block';
+            $('roleBars').innerHTML = (s.roleShares || []).map(r => `
+          <div class="role-row">
+            <div class="rname">${getRoleIcon(r.role)} ${esc(r.role)}</div>
+            <div class="bar"><i style="width:${num(r.share)}%"></i></div>
+            <div class="pct">${num(r.share)}%</div>
+          </div>`).join('') || none;
+            $('rolesPanel').style.display = 'block';
         }
 
+        // ===== Heatmap =====
         function drawHeat(activity) {
-            const grid = document.getElementById('heat');
-            const monthsEl = document.getElementById('heatMonths');
+            const grid = $('heat'), monthsEl = $('heatMonths');
             grid.innerHTML = ''; monthsEl.innerHTML = '';
             if (!activity.length) return;
-            const max = Math.max(...activity.map(a => a.count), 1);
+            const max = Math.max(...activity.map(a => num(a.count)), 1);
             const lvl = c => c === 0 ? 0 : Math.min(4, Math.ceil(c / max * 4));
             const col = ['rgba(255,255,255,.05)', '#16a34a55', '#16a34a99', '#22c55e', '#4ade80'];
-            const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const monthNames = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
 
-            let weeks = [], cur = [];
+            const weeks = []; let cur = [];
             activity.forEach((a, i) => {
-                const d = new Date(a.date);
-                if (i === 0) { for (let k = 0; k < d.getDay(); k++)cur.push(null); }
+                const d = parseD(a.date);
+                if (i === 0) for (let k = 0; k < d.getUTCDay(); k++) cur.push(null);
                 cur.push(a);
-                if (d.getDay() === 6) { weeks.push(cur); cur = []; }
+                if (d.getUTCDay() === 6) { weeks.push(cur); cur = []; }
             });
             if (cur.length) { while (cur.length < 7) cur.push(null); weeks.push(cur); }
 
-            const CELL = 13, GAP = 3, STEP = CELL + GAP;
-
+            const STEP = 13 + 3;
             weeks.forEach(w => {
                 const c = document.createElement('div'); c.className = 'heat-col';
                 w.forEach(day => {
                     const cell = document.createElement('div'); cell.className = 'heat-cell';
-                    if (day) { cell.style.background = col[lvl(day.count)]; cell.title = `${day.date}: ${day.count} матчей`; }
+                    if (day) { const n = num(day.count); cell.style.background = col[lvl(n)]; cell.title = `${String(day.date).slice(0, 10)}: ${n} матчей`; }
                     c.appendChild(cell);
                 });
                 grid.appendChild(c);
@@ -847,23 +876,19 @@
             weeks.forEach((w, wi) => {
                 const first = w.find(d => d !== null);
                 if (!first) return;
-                const m = new Date(first.date).getMonth();
+                const m = parseD(first.date).getUTCMonth();
                 if (!monthWeek.has(m)) monthWeek.set(m, wi);
             });
-
-            [...monthWeek.entries()].forEach(([m, wi]) => {
+            monthWeek.forEach((wi, m) => {
                 const x = wi * STEP;
-                const tick = document.createElement('span');
-                tick.className = 'tick'; tick.style.left = x + 'px';
-                monthsEl.appendChild(tick);
-                const sp = document.createElement('span');
-                sp.textContent = monthNames[m]; sp.style.left = x + 'px';
-                monthsEl.appendChild(sp);
+                const tick = document.createElement('span'); tick.className = 'tick'; tick.style.left = x + 'px'; monthsEl.appendChild(tick);
+                const sp = document.createElement('span'); sp.textContent = monthNames[m]; sp.style.left = x + 'px'; monthsEl.appendChild(sp);
             });
         }
 
+        // ===== Графики =====
         function drawDonut(w, l) {
-            const c = document.getElementById('donut'), x = c.getContext('2d'), cx = 180, cy = 180, r = 140, sw = 36;
+            const x = setupCanvas($('donut'), 360, 360), cx = 180, cy = 180, r = 140, sw = 36;
             const tot = w + l || 1; x.clearRect(0, 0, 360, 360);
             const seg = (s, f, col) => { x.beginPath(); x.arc(cx, cy, r, s, s + f * 2 * Math.PI); x.strokeStyle = col; x.lineWidth = sw; x.lineCap = 'round'; x.stroke(); };
             seg(-Math.PI / 2, w / tot, '#22c55e'); seg(-Math.PI / 2 + w / tot * 2 * Math.PI, l / tot, '#e94560');
@@ -872,21 +897,37 @@
         }
 
         function drawRadar(s) {
-            const c = document.getElementById('radar'), x = c.getContext('2d'), cx = 230, cy = 230, R = 170;
+            const x = setupCanvas($('radar'), 460, 460), cx = 230, cy = 230, R = 170;
+            const n = k => num(s[k]);
             const axes = [
-                { t: 'Farm', v: Math.min(1, (s.avgGpm / 600 * 0.6 + s.avgLastHits / 400 * 0.4)) },
-                { t: 'Combat', v: Math.min(1, (s.avgKills + s.avgAssists) / 30) },
-                { t: 'Win', v: Math.min(1, s.winrate / 100) },
-                { t: 'Survive', v: Math.max(0, 1 - s.avgDeaths / 12) },
-                { t: 'Push', v: Math.min(1, s.avgTowerDamage / 10000) }
+                { t: 'Farm', v: Math.min(1, n('avgGpm') / 600 * 0.6 + n('avgLastHits') / 400 * 0.4) },
+                { t: 'Combat', v: Math.min(1, (n('avgKills') + n('avgAssists')) / 30) },
+                { t: 'Win', v: Math.min(1, n('winrate') / 100) },
+                { t: 'Survive', v: Math.max(0, 1 - n('avgDeaths') / 12) },
+                { t: 'Push', v: Math.min(1, n('avgTowerDamage') / 10000) }
             ];
-            const N = axes.length; x.clearRect(0, 0, 460, 460);
-            for (let ring = 1; ring <= 4; ring++) { x.beginPath(); for (let i = 0; i <= N; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / N, rr = R * ring / 4; const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr; i ? x.lineTo(px, py) : x.moveTo(px, py); } x.strokeStyle = 'rgba(255,255,255,.15)'; x.lineWidth = 1; x.stroke(); }
-            axes.forEach((ax, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); x.strokeStyle = 'rgba(255,255,255,.2)'; x.stroke(); x.fillStyle = '#cfd6e6'; x.font = 'bold 15px Segoe UI'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ax.t, cx + Math.cos(a) * (R + 28), cy + Math.sin(a) * (R + 28)); });
-            x.beginPath(); axes.forEach((ax, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N, rr = R * ax.v; const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr; i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.closePath();
+            const N = axes.length, ang = i => -Math.PI / 2 + i * 2 * Math.PI / N;
+            x.clearRect(0, 0, 460, 460);
+            for (let ring = 1; ring <= 4; ring++) {
+                x.beginPath();
+                for (let i = 0; i <= N; i++) { const rr = R * ring / 4, px = cx + Math.cos(ang(i)) * rr, py = cy + Math.sin(ang(i)) * rr; i ? x.lineTo(px, py) : x.moveTo(px, py); }
+                x.strokeStyle = 'rgba(255,255,255,.15)'; x.lineWidth = 1; x.stroke();
+            }
+            axes.forEach((ax, i) => {
+                const a = ang(i);
+                x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); x.strokeStyle = 'rgba(255,255,255,.2)'; x.stroke();
+                x.fillStyle = '#cfd6e6'; x.font = 'bold 15px Segoe UI'; x.textAlign = 'center'; x.textBaseline = 'middle';
+                x.fillText(ax.t, cx + Math.cos(a) * (R + 28), cy + Math.sin(a) * (R + 28));
+            });
+            x.beginPath();
+            axes.forEach((ax, i) => { const rr = R * ax.v, px = cx + Math.cos(ang(i)) * rr, py = cy + Math.sin(ang(i)) * rr; i ? x.lineTo(px, py) : x.moveTo(px, py); });
+            x.closePath();
             const g = x.createLinearGradient(0, 0, 460, 460); g.addColorStop(0, 'rgba(233,69,96,.6)'); g.addColorStop(1, 'rgba(124,58,237,.6)');
             x.fillStyle = g; x.fill(); x.strokeStyle = '#e94560'; x.lineWidth = 2.5; x.stroke();
-            axes.forEach((ax, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N, rr = R * ax.v; x.beginPath(); x.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 6, 0, 7); x.fillStyle = '#fff'; x.fill(); x.strokeStyle = '#e94560'; x.lineWidth = 2; x.stroke(); });
+            axes.forEach((ax, i) => {
+                const rr = R * ax.v; x.beginPath(); x.arc(cx + Math.cos(ang(i)) * rr, cy + Math.sin(ang(i)) * rr, 6, 0, 7);
+                x.fillStyle = '#fff'; x.fill(); x.strokeStyle = '#e94560'; x.lineWidth = 2; x.stroke();
+            });
         }
     </script>
 </body>
