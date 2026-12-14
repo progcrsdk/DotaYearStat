@@ -899,6 +899,91 @@
             margin-bottom: 16px
         }
 
+        .roles-legend {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+            font-size: 12px;
+            color: var(--mut);
+            font-weight: 600
+        }
+
+            .roles-legend span {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                white-space: nowrap
+            }
+
+            .roles-legend .rl-dot {
+                width: 10px;
+                height: 10px;
+                border-radius: 3px;
+                display: inline-block
+            }
+
+            .roles-legend .rl-dot-share {
+                background: linear-gradient(90deg, #ff4d6d, #8b5cf6)
+            }
+
+            .roles-legend .rl-dot-wr {
+                background: var(--good)
+            }
+
+            .roles-legend .rl-note {
+                color: rgba(238,241,248,.4);
+                font-weight: 500;
+                white-space: normal
+            }
+
+        /* В строке роли: доля — акцентом, WR — зелёный/красный + подписи */
+        .role-row .pct {
+            width: auto;
+            min-width: 170px;
+            text-align: right;
+            font-weight: 700;
+            font-size: 12px;
+            color: var(--mut);
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            white-space: nowrap
+        }
+
+        .role-share {
+            color: #c4a7ff;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums
+        }
+
+        .role-pct-sep {
+            color: rgba(255,255,255,.25)
+        }
+
+        .role-wr {
+            font-weight: 800;
+            font-variant-numeric: tabular-nums
+        }
+
+            .role-wr.good {
+                color: var(--good)
+            }
+
+            .role-wr.bad {
+                color: var(--bad)
+            }
+
+        .role-pct-cap {
+            font-size: 10px;
+            letter-spacing: .4px;
+            text-transform: uppercase;
+            opacity: .55;
+            font-weight: 700
+        }
+
         .role-row {
             display: flex;
             align-items: center;
@@ -1920,7 +2005,12 @@
         </div>
 
         <div class="panel" id="rolesPanel">
-            <div class="panel-header"><svg viewBox="0 0 24 24" fill="none" stroke="#ff4d6d" stroke-width="2" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6" /></svg><h3>Распределение по ролям</h3></div>
+            <div class="panel-header"><svg ...></svg><h3>Распределение по ролям</h3></div>
+            <div class="roles-legend">
+                <span><i class="rl-dot rl-dot-share"></i>Доля матчей на роли</span>
+                <span><i class="rl-dot rl-dot-wr"></i>Винрейт на роли (WR)</span>
+                <span class="rl-note">Сумма долей = 100% среди матчей с определённой ролью</span>
+            </div>
             <div id="roleBars"></div>
         </div>
 
@@ -2139,17 +2229,26 @@
             document.getElementById('heroesPanel').style.display = 'block';
             document.getElementById('topPeers').innerHTML = (s.topPeers || []).map(renderPeer).join('') || '<div class="hint">Нет данных</div>';
             document.getElementById('peersPanel').style.display = 'block';
-            document.getElementById('roleBars').innerHTML = (s.roleShares || []).map(r => `
-                    <div class="role-block">
-                      <div class="role-row">
-                        <div class="rname">${getRoleIcon(r.role)} ${r.role}</div>
-                        <div class="bar"><i style="width:${r.share}%"></i></div>
-                        <div class="pct">${r.share}% · ${r.winrate}% WR</div>
-                      </div>
-                      <div class="lane-heroes">
-                        ${(r.heroes || []).map(h => `<img src="${h.icon}" alt="${h.name}" title="${h.name} · ${h.games} игр" loading="lazy" onerror="this.remove()">`).join('')}
-                      </div>
-                    </div>`).join('') || '<div class="hint">Нет данных</div>';
+            document.getElementById('roleBars').innerHTML = (s.roleShares || []).map(r => {
+                const wrCls = r.winrate >= 50 ? 'good' : 'bad';
+                return `
+    <div class="role-block">
+      <div class="role-row">
+        <div class="rname">${getRoleIcon(r.role)} ${r.role}</div>
+        <div class="bar"><i style="width:${r.share}%"></i></div>
+        <div class="pct">
+          <span class="role-share" title="Доля матчей на этой роли">${r.share}%</span>
+          <span class="role-pct-cap">доля</span>
+          <span class="role-pct-sep">·</span>
+          <span class="role-wr ${wrCls}" title="Винрейт на этой роли">${r.winrate}%</span>
+          <span class="role-pct-cap">WR</span>
+        </div>
+      </div>
+      <div class="lane-heroes">
+        ${(r.heroes || []).map(h => `<img src="${h.icon}" alt="${h.name}" title="${h.name} · ${h.games} игр" loading="lazy" onerror="this.remove()">`).join('')}
+      </div>
+    </div>`;
+            }).join('') || '<div class="hint">Нет данных</div>';
             document.getElementById('rolesPanel').style.display = 'block';
         }
 

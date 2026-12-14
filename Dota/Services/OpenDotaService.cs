@@ -20,13 +20,6 @@ public class OpenDotaService
     private static readonly Dictionary<int, string> LaneNames4 = new()
     { [1] = "Safe Lane", [2] = "Mid Lane", [3] = "Off Lane", [4] = "Support" };
 
-    private async Task<bool> HasAnyMatchesAsync(long accountId, int days)
-    {
-        var arr = await GetJson($"players/{accountId}/matches?date={days}&limit=1&significant=0");
-        if (!arr.HasValue || arr.Value.ValueKind != JsonValueKind.Array) return false;
-        return arr.Value.GetArrayLength() > 0;
-    }
-
     public OpenDotaService(HttpClient httpClient, ILogger<OpenDotaService> logger, HeroCacheService heroCache)
     {
         _httpClient = httpClient;
@@ -59,12 +52,11 @@ public class OpenDotaService
 
         var days = Math.Max(1, (int)(DateTime.UtcNow.Date - new DateTime(year, 1, 1).Date).TotalDays + 1);
 
-        // /wl, /totals, /heroes, /lanes не фильтруют по game_mode —
-        // поэтому Turbo и события уже входят в общую статистику.
-        var wlTask = GetJson($"players/{accountId}/wl?date={days}");
-        var totalsTask = GetJson($"players/{accountId}/totals?date={days}");
-        var heroesTask = GetJson($"players/{accountId}/heroes?date={days}");
-        var allTimeTask = GetJson($"players/{accountId}/heroes");
+        // significant=0 — чтобы Turbo/Event/Ability Draft и др. попадали в статистику
+        var wlTask = GetJson($"players/{accountId}/wl?date={days}&significant=0");
+        var totalsTask = GetJson($"players/{accountId}/totals?date={days}&significant=0");
+        var heroesTask = GetJson($"players/{accountId}/heroes?date={days}&significant=0");
+        var allTimeTask = GetJson($"players/{accountId}/heroes?significant=0");
         var lwTask = LongestMatch(accountId, days, 1);
         var llTask = LongestMatch(accountId, days, 0);
         await Task.WhenAll(wlTask, totalsTask, heroesTask, allTimeTask, lwTask, llTask);
@@ -82,15 +74,10 @@ public class OpenDotaService
         {
             var noName = string.IsNullOrEmpty(r.PersonaName) || r.PersonaName == "Unknown";
             var hasMatches = await HasAnyMatchesAsync(accountId, days);
-
-            // Нет ни имени, ни матчей → приватный/недоступный
             if (noName && !hasMatches)
-                throw new PlayerPrivateException($"Профиль {steamId64} скрыт или недоступен.");
-
-            // Матчи есть, но /wl вернул 0/0 → тоже странно, считаем приватным
+                throw new PlayerPrivateException($"Профиль {steamId64} скрыт или недоступен (нет публичных данных о матчах).");
             if (!hasMatches)
                 throw new PlayerPrivateException($"У профиля {steamId64} нет публичных матчей за {year} год.");
-
         }
 
         r.LongestWin = lwTask.Result;
@@ -231,7 +218,6 @@ public class OpenDotaService
 
     public async Task<TrendDto> GetTrendsAsync(long accountId, int limit)
     {
-        // significant=0 — обязательно, иначе OpenDota прячет Turbo и нестандартные режимы
         var fetchLimit = 500;
         var arr = await GetJson($"players/{accountId}/matches?limit={fetchLimit}&significant=0");
         var result = new TrendDto { Limit = limit };
@@ -292,20 +278,13 @@ public class OpenDotaService
             else { normalT++; if (won) normalW++; }
         }
 
-        var total = totalW + totalL;
-
-        result.Winrate = total > 0 ? Math.Round((double)totalW / total * 100, 1) : 0;
+        result.Winrate = totalW + totalL > 0 ? Math.Round((double)totalW / (totalW + totalL) * 100, 1) : 0;
         result.Abandons = abandons;
         result.PartyWinrate = partyT > 0 ? Math.Round((double)partyW / partyT * 100, 1) : 0;
-
-        result.NormalMatches = normalT;
         result.NormalWinrate = normalT > 0 ? Math.Round((double)normalW / normalT * 100, 1) : 0;
-        result.NormalShare = total > 0 ? Math.Round((double)normalT / total * 100, 1) : 0;
-
-        result.TurboMatches = turboT;
+        result.NormalMatches = normalT;
         result.TurboWinrate = turboT > 0 ? Math.Round((double)turboW / turboT * 100, 1) : 0;
-        result.TurboShare = total > 0 ? Math.Round((double)turboT / total * 100, 1) : 0;
-
+        result.TurboMatches = turboT;
         result.LaneSafe = laneCount[1]; result.LaneMid = laneCount[2];
         result.LaneOff = laneCount[3]; result.LaneSupport = laneCount[4];
 
@@ -335,12 +314,19 @@ public class OpenDotaService
         return result;
     }
 
+    private async Task<bool> HasAnyMatchesAsync(long accountId, int days)
+    {
+        var arr = await GetJson($"players/{accountId}/matches?date={days}&limit=1&significant=0");
+        if (!arr.HasValue || arr.Value.ValueKind != JsonValueKind.Array) return false;
+        return arr.Value.GetArrayLength() > 0;
+    }
+
     private async Task<Dictionary<int, Dictionary<int, (int games, int wins)>>> GetLaneHeroesAsync(long accountId, int days)
     {
         var result = new Dictionary<int, Dictionary<int, (int games, int wins)>>();
         for (int i = 1; i <= 5; i++) result[i] = new Dictionary<int, (int, int)>();
 
-        var resp = await GetJson($"players/{accountId}/lanes?date={days}");
+        var resp = await GetJson($"players/{accountId}/lanes?date={days}&significant=0");
         if (!resp.HasValue || resp.Value.ValueKind != JsonValueKind.Object) return result;
 
         foreach (var laneProp in resp.Value.EnumerateObject())
@@ -467,7 +453,7 @@ public class OpenDotaService
 
     private async Task<List<ActivityDayDto>> GetActivity(long accountId, int days, int year)
     {
-        var arr = await GetJson($"players/{accountId}/matches?date={days}&project=start_time");
+        var arr = await GetJson($"players/{accountId}/matches?date={days}&project=start_time&significant=0");
         var byDate = new Dictionary<string, int>();
         if (arr.HasValue && arr.Value.ValueKind == JsonValueKind.Array)
             foreach (var m in arr.Value.EnumerateArray())
@@ -526,7 +512,7 @@ public class OpenDotaService
 
     private async Task FallbackFromMatches(PlayerStatsDto r, long accountId, int days)
     {
-        var arr = await GetJson($"players/{accountId}/matches?date={days}&project=hero_id,player_slot,radiant_win,kills,deaths,assists");
+        var arr = await GetJson($"players/{accountId}/matches?date={days}&project=hero_id,player_slot,radiant_win,kills,deaths,assists&significant=0");
         if (!arr.HasValue || arr.Value.ValueKind != JsonValueKind.Array) return;
         double k = 0, d = 0, a = 0; int n = 0;
         var hg = new Dictionary<int, (int g, int w)>();
@@ -561,7 +547,7 @@ public class OpenDotaService
 
     private async Task<long?> LongestMatch(long accountId, int days, int win)
     {
-        var arr = await GetJson($"players/{accountId}/matches?date={days}&win={win}&sort=duration&limit=1&project=duration");
+        var arr = await GetJson($"players/{accountId}/matches?date={days}&win={win}&sort=duration&limit=1&project=duration&significant=0");
         if (arr.HasValue && arr.Value.ValueKind == JsonValueKind.Array)
             foreach (var m in arr.Value.EnumerateArray())
                 if (m.TryGetProperty("duration", out var dur) && dur.ValueKind == JsonValueKind.Number)
