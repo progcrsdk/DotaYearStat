@@ -26,6 +26,12 @@ public class TrendMatchDto
     public int LaneRole { get; set; }
     public int PartySize { get; set; }
     public int GameMode { get; set; }
+
+    public int Kills { get; set; }
+    public int Deaths { get; set; }
+    public int Assists { get; set; }
+    public int Duration { get; set; }
+    public long StartTime { get; set; }
 }
 
 public class TrendDto
@@ -38,7 +44,15 @@ public class TrendDto
     public int LaneSupport { get; set; }
     public int Abandons { get; set; }
     public double PartyWinrate { get; set; }
+
     public double NormalWinrate { get; set; }
+    public int NormalMatches { get; set; }
+    public double NormalShare { get; set; }   // доля обычных матчей от всех, %
+
+    public double TurboWinrate { get; set; }
+    public int TurboMatches { get; set; }
+    public double TurboShare { get; set; }    // доля Turbo-матчей от всех, %
+
     public List<TrendHeroDto> Heroes { get; set; } = new();
     public List<TrendRoleDto> Roles { get; set; } = new();
     public List<TrendMatchDto> Matches { get; set; } = new();

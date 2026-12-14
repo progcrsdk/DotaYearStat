@@ -50,6 +50,8 @@ public class OpenDotaService
 
         var days = Math.Max(1, (int)(DateTime.UtcNow.Date - new DateTime(year, 1, 1).Date).TotalDays + 1);
 
+        // /wl, /totals, /heroes, /lanes не фильтруют по game_mode —
+        // поэтому Turbo и события уже входят в общую статистику.
         var wlTask = GetJson($"players/{accountId}/wl?date={days}");
         var totalsTask = GetJson($"players/{accountId}/totals?date={days}");
         var heroesTask = GetJson($"players/{accountId}/heroes?date={days}");
@@ -116,8 +118,6 @@ public class OpenDotaService
                 .OrderByDescending(h => GetInt(h, "games")).Take(5)
                 .Select(h => BuildHeroStats(h, map)).ToList();
 
-        // Роли + иконки героев на каждой линии
-        // Сначала тянем точные данные из /lanes, потом дополняем предсказанием
         var laneHeroesTask = GetLaneHeroesAsync(accountId, days);
         await laneHeroesTask;
         var laneHeroes = laneHeroesTask.Result;
@@ -128,17 +128,15 @@ public class OpenDotaService
             var buckets = new Dictionary<int, (int games, int wins, List<HeroMiniDto> heroes)>();
             for (int k = 1; k <= 4; k++) buckets[k] = (0, 0, new List<HeroMiniDto>());
 
-            // Множество героев, которые уже учтены в точных данных /lanes
             var accountedHeroes = new HashSet<int>();
             foreach (var lane in laneHeroes.Values)
                 foreach (var hid in lane.Keys)
                     accountedHeroes.Add(hid);
 
-            // 1) Сначала добавляем героев из точных данных /lanes
             foreach (var kv in laneHeroes)
             {
                 var lane = kv.Key;
-                if (lane < 1 || lane > 4) continue; // 5 = Hard Support →合并到 4
+                if (lane < 1 || lane > 5) continue;
                 var targetLane = lane == 5 ? 4 : lane;
 
                 foreach (var heroKv in kv.Value)
@@ -158,11 +156,10 @@ public class OpenDotaService
                 }
             }
 
-            // 2) Для героев, которых нет в /lanes, используем предсказание по архетипу
             foreach (var h in playedAll)
             {
                 var id = GetInt(h, "hero_id");
-                if (accountedHeroes.Contains(id)) continue; // уже учтён из /lanes
+                if (accountedHeroes.Contains(id)) continue;
 
                 var g = GetInt(h, "games");
                 var w = GetInt(h, "win");
@@ -205,12 +202,15 @@ public class OpenDotaService
         r.Activity = await GetActivity(accountId, days, year);
         r.Achievements = BuildAchievements(r);
         await LoadTopPeers(r, accountId, days);
+
         return r;
     }
 
     public async Task<TrendDto> GetTrendsAsync(long accountId, int limit)
     {
-        var arr = await GetJson($"players/{accountId}/matches?limit={limit}");
+        // significant=0 — обязательно, иначе OpenDota прячет Turbo и нестандартные режимы
+        var fetchLimit = 500;
+        var arr = await GetJson($"players/{accountId}/matches?limit={fetchLimit}&significant=0");
         var result = new TrendDto { Limit = limit };
         if (!arr.HasValue || arr.Value.ValueKind != JsonValueKind.Array) return result;
 
@@ -218,7 +218,8 @@ public class OpenDotaService
         var heroAgg = new Dictionary<int, (int games, int wins)>();
         var roleAgg = new Dictionary<int, (int games, int wins)>();
         int[] laneCount = new int[5];
-        int totalW = 0, totalL = 0, partyW = 0, partyT = 0, normalW = 0, normalT = 0, abandons = 0;
+        int totalW = 0, totalL = 0, partyW = 0, partyT = 0;
+        int normalW = 0, normalT = 0, turboW = 0, turboT = 0, abandons = 0;
         var matches = new List<TrendMatchDto>();
 
         foreach (var m in arr.Value.EnumerateArray())
@@ -241,7 +242,12 @@ public class OpenDotaService
                 HeroId = heroId,
                 LaneRole = lane,
                 PartySize = partySize,
-                GameMode = gameMode
+                GameMode = gameMode,
+                Kills = GetInt(m, "kills"),
+                Deaths = GetInt(m, "deaths"),
+                Assists = GetInt(m, "assists"),
+                Duration = GetInt(m, "duration"),
+                StartTime = GetLong(m, "start_time")
             });
             if (won) totalW++; else totalL++;
 
@@ -257,13 +263,26 @@ public class OpenDotaService
                 roleAgg[lane] = (rg.games + 1, rg.wins + (won ? 1 : 0));
             }
             if (partySize > 1) { partyT++; if (won) partyW++; }
-            if (gameMode == 22) { normalT++; if (won) normalW++; }
+
+            // Turbo = 23; всё остальное (All Pick, Event, Ability Draft и т.д.) — «Обычные»
+            if (gameMode == 23) { turboT++; if (won) turboW++; }
+            else { normalT++; if (won) normalW++; }
         }
 
-        result.Winrate = totalW + totalL > 0 ? Math.Round((double)totalW / (totalW + totalL) * 100, 1) : 0;
+        var total = totalW + totalL;
+
+        result.Winrate = total > 0 ? Math.Round((double)totalW / total * 100, 1) : 0;
         result.Abandons = abandons;
         result.PartyWinrate = partyT > 0 ? Math.Round((double)partyW / partyT * 100, 1) : 0;
+
+        result.NormalMatches = normalT;
         result.NormalWinrate = normalT > 0 ? Math.Round((double)normalW / normalT * 100, 1) : 0;
+        result.NormalShare = total > 0 ? Math.Round((double)normalT / total * 100, 1) : 0;
+
+        result.TurboMatches = turboT;
+        result.TurboWinrate = turboT > 0 ? Math.Round((double)turboW / turboT * 100, 1) : 0;
+        result.TurboShare = total > 0 ? Math.Round((double)turboT / total * 100, 1) : 0;
+
         result.LaneSafe = laneCount[1]; result.LaneMid = laneCount[2];
         result.LaneOff = laneCount[3]; result.LaneSupport = laneCount[4];
 
@@ -293,7 +312,6 @@ public class OpenDotaService
         return result;
     }
 
-    // Точное распределение героев по линиям из /players/{id}/lanes
     private async Task<Dictionary<int, Dictionary<int, (int games, int wins)>>> GetLaneHeroesAsync(long accountId, int days)
     {
         var result = new Dictionary<int, Dictionary<int, (int games, int wins)>>();
@@ -340,27 +358,12 @@ public class OpenDotaService
 
     private int PredictLane(int heroId, Dictionary<int, HeroInfo> map)
     {
-        // Хардкод для героев, которые часто играют не по архетипу
         var heroLaneOverrides = new Dictionary<int, int>
-    {
-        { 11, 2 },   // Shadow Fiend → Mid
-        { 39, 2 },   // Queen of Pain → Mid
-        { 74, 2 },   // Invoker → Mid
-        { 32, 2 },   // Riki → Mid (часто)
-        { 7, 2 },    // Earthshaker → Mid (иногда Support)
-        { 25, 2 },   // Lina → Mid
-        { 86, 4 },   // Rubick → Support
-        { 5, 4 },    // Crystal Maiden → Support
-        { 14, 4 },   // Pudge → Support (иногда Off)
-        { 2, 3 },    // Axe → Off
-        { 16, 3 },   // Sand King → Off
-        { 23, 3 },   // Kunkka → Off
-        { 97, 3 },   // Magnus → Off
-        { 114, 1 },  // Monkey King → Safe
-        { 129, 3 },  // Mars → Off
-        { 137, 3 },  // Primal Beast → Off
-        { 42, 1 },   // Wraith King → Safe
-    };
+        {
+            { 11, 2 }, { 39, 2 }, { 74, 2 }, { 32, 2 }, { 7, 2 }, { 25, 2 },
+            { 86, 4 }, { 5, 4 }, { 14, 4 }, { 2, 3 }, { 16, 3 }, { 23, 3 },
+            { 97, 3 }, { 114, 1 }, { 129, 3 }, { 137, 3 }, { 42, 1 },
+        };
 
         if (heroLaneOverrides.TryGetValue(heroId, out var overrideLane))
             return overrideLane;
@@ -377,39 +380,14 @@ public class OpenDotaService
         bool hasDisabler = roles.Contains("disabler");
         bool hasPusher = roles.Contains("pusher");
 
-        // 1. Чистые саппорты (support без carry)
-        if (hasSupport && !hasCarry)
-            return 4;
-
-        // 2. Нюкер-керри (SF, QoP, Invoker) → Mid
-        if (hasCarry && hasNuker && !hasDurable)
-            return 2;
-
-        // 3. Нюкер + Escape без Carry → Mid
-        if (hasNuker && hasEscape && !hasCarry && !hasDurable)
-            return 2;
-
-        // 4. Чистый Carry → Safe
-        if (hasCarry && !hasNuker)
-            return 1;
-
-        // 5. Инициатор/Танк без Carry → Off
-        if ((hasInitiator || hasDurable) && !hasCarry)
-            return 3;
-
-        // 6. Дизейблер без Carry → Support
-        if (hasDisabler && !hasCarry && !hasInitiator)
-            return 4;
-
-        // 7. Пушер → Off
-        if (hasPusher)
-            return 3;
-
-        // 8. Escape без Carry → Mid
-        if (hasEscape && !hasCarry)
-            return 2;
-
-        // По умолчанию → Safe
+        if (hasSupport && !hasCarry) return 4;
+        if (hasCarry && hasNuker && !hasDurable) return 2;
+        if (hasNuker && hasEscape && !hasCarry && !hasDurable) return 2;
+        if (hasCarry && !hasNuker) return 1;
+        if ((hasInitiator || hasDurable) && !hasCarry) return 3;
+        if (hasDisabler && !hasCarry && !hasInitiator) return 4;
+        if (hasPusher) return 3;
+        if (hasEscape && !hasCarry) return 2;
         return 1;
     }
 

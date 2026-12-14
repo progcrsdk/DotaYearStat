@@ -360,7 +360,6 @@
             letter-spacing: .5px
         }
 
-        /* ===== Сетка карточек ===== */
         .grid {
             display: grid;
             grid-template-columns: 1fr 1fr 1fr 1fr 1.45fr 1fr;
@@ -550,7 +549,6 @@
                 color: var(--bad)
             }
 
-        /* ===== Лучший герой: портрет как в «Самых играемых героях» + статистика под ним ===== */
         .wr-best {
             display: flex;
             flex-direction: column;
@@ -1121,7 +1119,7 @@
 
         .trends-stats {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
             gap: 14px
         }
 
@@ -1149,6 +1147,18 @@
 
             .trend-stat-value svg {
                 flex-shrink: 0
+            }
+
+        .trend-stat-sub {
+            font-size: 11px;
+            color: var(--mut);
+            margin-top: 4px;
+            font-weight: 600
+        }
+
+            .trend-stat-sub b {
+                color: var(--txt);
+                font-weight: 800
             }
 
         .lane-record {
@@ -1262,6 +1272,246 @@
                         color: var(--bad)
                     }
 
+        /* ===== Компактный список матчей в стиле STRATZ ===== */
+        .match-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px
+        }
+
+        .mode-chip {
+            font-size: 11px;
+            color: var(--mut);
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(255,255,255,.05);
+            border: 1px solid var(--line);
+            cursor: pointer;
+            transition: .15s;
+            white-space: nowrap;
+            font-weight: 700
+        }
+
+            .mode-chip:hover {
+                color: var(--txt);
+                border-color: rgba(255,255,255,.25)
+            }
+
+            .mode-chip.active {
+                background: linear-gradient(135deg, rgba(255,77,109,.25), rgba(139,92,246,.25));
+                border-color: var(--accent);
+                color: var(--txt)
+            }
+
+            .mode-chip .mc-count {
+                opacity: .6;
+                font-weight: 600;
+                margin-left: 4px
+            }
+
+        .match-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px
+        }
+
+        /* Строка матча: слева квадратный контейнер героя (как gyKDXy), затем исход, K/D/A, имя, справа ранг + длительность + «N назад» */
+        .match-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 10px 6px 6px;
+            border-radius: 14px;
+            background: rgba(255,255,255,.03);
+            border: 1px solid transparent;
+            text-decoration: none;
+            color: inherit;
+            transition: .15s;
+            position: relative;
+            overflow: hidden
+        }
+
+            .match-row:hover {
+                background: rgba(255,255,255,.07);
+                border-color: var(--line)
+            }
+
+            .match-row.win::before,
+            .match-row.loss::before {
+                content: "";
+                position: absolute;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                width: 2px
+            }
+
+            .match-row.win::before {
+                background: var(--good)
+            }
+
+            .match-row.loss::before {
+                background: var(--bad)
+            }
+                    
+        .match-hero-box {
+            position: relative;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            overflow: hidden;
+            flex: 0 0 auto;
+            background: #1a1f33;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+            .match-hero-box img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block
+            }
+
+            .match-hero-box .mh-role {
+                position: absolute;
+                left: 2px;
+                bottom: 2px;
+                width: 12px;
+                height: 12px;
+                border-radius: 3px;
+                background: rgba(0,0,0,.65);
+                display: grid;
+                place-items: center
+            }
+
+                .match-hero-box .mh-role svg {
+                    width: 8px;
+                    height: 8px
+                }
+
+        .match-outcome {
+            width: 18px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 900;
+            flex: 0 0 auto
+        }
+
+            .match-outcome.win {
+                color: var(--good)
+            }
+
+            .match-outcome.loss {
+                color: var(--bad)
+            }
+
+        .match-kda {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 13px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            min-width: 86px;
+            justify-content: flex-start
+        }
+
+            .match-kda .mk-k {
+                color: var(--good)
+            }
+
+            .match-kda .mk-d {
+                color: var(--bad)
+            }
+
+            .match-kda .mk-a {
+                color: #60a5fa
+            }
+
+            .match-kda .mk-sep {
+                color: rgba(255,255,255,.3);
+                font-weight: 600
+            }
+
+        .match-name {
+            flex: 1;
+            min-width: 0;
+            font-size: 12px;
+            color: var(--mut);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .match-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 0 0 auto
+        }
+
+        .match-rank {
+            width: 26px;
+            height: 26px;
+            display: grid;
+            place-items: center
+        }
+
+            .match-rank img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain
+            }
+
+        .match-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 1px;
+            min-width: 78px
+        }
+
+        .match-duration {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--txt);
+            font-variant-numeric: tabular-nums;
+            line-height: 1.1
+        }
+
+        .match-ago {
+            font-size: 11px;
+            color: var(--mut);
+            white-space: nowrap;
+            line-height: 1.1
+        }
+
+        .show-all-btn {
+            margin-top: 10px;
+            width: 100%;
+            padding: 10px 16px;
+            font-size: 13px;
+            border-radius: 12px;
+            background: rgba(255,255,255,.05);
+            border: 1px solid var(--line);
+            color: var(--txt);
+            cursor: pointer;
+            font-weight: 700;
+            transition: .15s;
+            transform: none;
+            box-shadow: none
+        }
+
+            .show-all-btn:hover {
+                background: rgba(255,255,255,.09);
+                border-color: rgba(255,255,255,.25);
+                transform: none;
+                box-shadow: none
+            }
+
         footer {
             text-align: center;
             color: rgba(255,255,255,.3);
@@ -1294,8 +1544,7 @@
                 transition: transform .2s
             }
 
-                .gh-link svg:hover,
-                .gh-link:hover svg {
+                .gh-link svg:hover, .gh-link:hover svg {
                     transform: scale(1.12)
                 }
 
@@ -1350,10 +1599,30 @@
                     margin-left: auto
                 }
 
-            .hero-img,
-            .wr-best-hero-img {
+            .hero-img, .wr-best-hero-img {
                 width: 110px;
                 height: 62px
+            }
+
+            .match-name {
+                display: none
+            }
+
+            .match-kda {
+                min-width: 70px
+            }
+
+            .match-hero-box {
+                width: 48px;
+                height: 34px
+            }
+
+            .match-meta {
+                min-width: 62px
+            }
+
+            .match-ago {
+                font-size: 10px
             }
         }
     </style>
@@ -1475,10 +1744,31 @@
                             </div>
                         </div>
                         <div class="trend-stat"><div class="trend-stat-label">Групповой подбор</div><div class="trend-stat-value" id="trendParty">—</div></div>
-                        <div class="trend-stat"><div class="trend-stat-label">Обычная</div><div class="trend-stat-value" id="trendNormal">—</div></div>
+                        <div class="trend-stat">
+                            <div class="trend-stat-label">Обычные (без Turbo)</div>
+                            <div class="trend-stat-value" id="trendNormal">—</div>
+                            <div class="trend-stat-sub" id="trendNormalWr"></div>
+                        </div>
+                        <div class="trend-stat">
+                            <div class="trend-stat-label">Turbo</div>
+                            <div class="trend-stat-value" id="trendTurbo">—</div>
+                            <div class="trend-stat-sub" id="trendTurboWr"></div>
+                        </div>
                     </div>
                 </div>
             </div>
+        </div>
+
+        <div class="panel" id="matchesPanel">
+            <div class="panel-header">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#ff4d6d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 6h16M4 12h16M4 18h10" />
+                </svg>
+                <h3>Матчи</h3>
+            </div>
+            <div class="match-filters" id="matchFilters"></div>
+            <div class="match-list" id="matchList"></div>
+            <button class="show-all-btn" id="showAllMatchesBtn" style="display:none">Показать все матчи</button>
         </div>
 
         <div class="panel" id="heatPanel">
@@ -1520,7 +1810,7 @@
         <footer>
             <div>Данные: OpenDota · Иконки рангов: STRATZ · Проект не связан с Valve</div>
             <a class="gh-link" href="https://github.com/progcrsdk/DotaYearStat" target="_blank" rel="noopener noreferrer" title="GitHub: progcrsdk/DotaYearStat" aria-label="GitHub репозиторий">
-                <svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-mark-github" viewBox="0 0 24 24" width="32" height="32" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"></path></svg>
+                <svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-mark-github" viewBox="0 0 24 24" width="32" height="32" fill="currentColor" overflow="visible" style="vertical-align:text-bottom"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"></path></svg>
                 <span>GitHub</span>
             </a>
         </footer>
@@ -1543,32 +1833,44 @@
         const roleIconsTrend = roleIcons;
         function getRoleIcon(r) { return roleIcons[r] || ''; }
 
+        const GAME_MODE_NAMES = {
+            0: 'Unknown', 1: 'All Pick', 2: 'Captains Mode', 3: 'Random Draft',
+            4: 'Single Draft', 5: 'All Random', 6: 'Intro', 7: 'Diretide',
+            8: 'Reverse CM', 9: 'Greeviling', 10: 'Tutorial', 11: 'Mid Only',
+            12: 'Least Played', 13: 'Limited Heroes', 14: 'Compendium',
+            15: 'Custom', 16: 'Captains Draft', 17: 'Balanced Draft',
+            18: 'Ability Draft', 19: 'Event', 20: 'ARDM', 21: '1v1 Mid',
+            22: 'All Pick', 23: 'Turbo', 24: 'Mutation', 25: 'Coaches Challenge'
+        };
+
+        const LANE_NAMES = { 1: 'Safe', 2: 'Mid', 3: 'Off', 4: 'Support' };
+
         function heroAvatar(h) {
             const colors = { str: ['#a93226', '#e74c3c'], agi: ['#1e8449', '#2ecc71'], int: ['#1f618d', '#3498db'], all: ['#6c3483', '#9b59b6'] };
             const [c1, c2] = colors[(h.primaryAttr || 'all').toLowerCase()] || colors.all;
             const ini = (h.heroName || '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
             return `<div class="hero-img" style="background:linear-gradient(135deg,${c1},${c2})">
-            <span class="init">${ini}</span><span class="badge">${(h.primaryAttr || '').toUpperCase()}</span>
-            <img src="${h.heroImage}" onerror="this.remove()" alt="${h.heroName}"></div>`;
+                <span class="init">${ini}</span><span class="badge">${(h.primaryAttr || '').toUpperCase()}</span>
+                <img src="${h.heroImage}" onerror="this.remove()" alt="${h.heroName}"></div>`;
         }
         function renderHero(h) {
             const wrClass = h.winrate >= 50 ? 'wr' : 'wr bad';
             return `<div class="hero-row">${heroAvatar(h)}
-            <div class="hero-mid"><div class="name">${getRoleIcon(h.role || '')} ${h.heroName}</div>
-            <div class="bar"><i style="width:${h.winrate}%"></i></div>
-            <div class="hero-stats"><span>${h.games} игр</span><span>${h.wins} побед</span><span class="${wrClass}">${h.winrate}% WR</span></div></div></div>`;
+                <div class="hero-mid"><div class="name">${getRoleIcon(h.role || '')} ${h.heroName}</div>
+                <div class="bar"><i style="width:${h.winrate}%"></i></div>
+                <div class="hero-stats"><span>${h.games} игр</span><span>${h.wins} побед</span><span class="${wrClass}">${h.winrate}% WR</span></div></div></div>`;
         }
         function renderPeer(p) {
             const wrClass = p.winrate >= 50 ? 'wr' : 'wr bad';
             const steam64 = p.accountId ? (76561197960265728n + BigInt(p.accountId)).toString() : '';
             const href = steam64 ? `https://steamcommunity.com/profiles/${steam64}/` : '#';
             return `<a class="peer-row" href="${href}" target="_blank" rel="noopener noreferrer">
-            <img src="${p.avatarUrl || 'https://via.placeholder.com/56'}" alt="">
-            <div class="peer-mid">
-              <div class="pname">${p.personaName}<span class="peer-ext">↗</span></div>
-              <div class="pstats"><span>${p.games} игр</span><span>${p.wins} побед</span><span class="${wrClass}">${p.winrate}% WR</span></div>
-            </div>
-            <div class="peer-games">${p.games}</div></a>`;
+                <img src="${p.avatarUrl || 'https://via.placeholder.com/56'}" alt="">
+                <div class="peer-mid">
+                  <div class="pname">${p.personaName}<span class="peer-ext">↗</span></div>
+                  <div class="pstats"><span>${p.games} игр</span><span>${p.wins} побед</span><span class="${wrClass}">${p.winrate}% WR</span></div>
+                </div>
+                <div class="peer-games">${p.games}</div></a>`;
         }
 
         function getSteamId() {
@@ -1584,6 +1886,8 @@
             err.style.display = 'none'; document.querySelectorAll('.panel').forEach(p => p.style.display = 'none'); load.style.display = 'block';
             trendCache = null;
             currentStats = null;
+            currentGameMode = null;
+            matchExpanded = false;
             try {
                 let sid = getSteamId();
                 if (!sid && /\/(id|profiles)\/[A-Za-z0-9_.]+/.test(url)) {
@@ -1605,6 +1909,8 @@
         }
 
         let currentStats = null;
+        let currentGameMode = null;
+        let matchExpanded = false;
 
         function render(s) {
             currentStats = s;
@@ -1619,8 +1925,8 @@
                 const starsLayer = (!s.isImmortal && s.rankStars >= 1 && s.rankStars <= 5)
                     ? `<image href="/api/v1/rank-star/${s.rankStars}" width="256" height="256"/>` : '';
                 pm.innerHTML = `<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
-                <image href="/api/v1/rank-image/${s.rankIndex}" width="256" height="256"/>${starsLayer}</svg>
-              <div class="ph-medal-name">${s.rankName}</div>`;
+                    <image href="/api/v1/rank-image/${s.rankIndex}" width="256" height="256"/>${starsLayer}</svg>
+                  <div class="ph-medal-name">${s.rankName}</div>`;
             } else { pm.innerHTML = '<div class="ph-medal-name" style="opacity:.5">Unranked</div>'; }
             document.getElementById('totalMatches').textContent = s.totalMatches;
             document.getElementById('wins').textContent = s.wins;
@@ -1639,8 +1945,8 @@
             document.getElementById('uniqHeroes').textContent = s.uniqueHeroes || 0;
             document.getElementById('results').style.display = 'block';
             document.getElementById('achGrid').innerHTML = (s.achievements || []).map(a => `
-            <div class="ach" style="--c:${a.color}"><div class="ic">${a.icon}</div>
-            <div class="t">${a.title}</div><div class="d">${a.description}</div></div>`).join('');
+                <div class="ach" style="--c:${a.color}"><div class="ic">${a.icon}</div>
+                <div class="t">${a.title}</div><div class="d">${a.description}</div></div>`).join('');
             document.getElementById('achPanel').style.display = 'block';
             drawDonut(s.wins, s.losses);
             document.getElementById('dWin').textContent = s.wins;
@@ -1658,16 +1964,16 @@
             document.getElementById('topPeers').innerHTML = (s.topPeers || []).map(renderPeer).join('') || '<div class="hint">Нет данных</div>';
             document.getElementById('peersPanel').style.display = 'block';
             document.getElementById('roleBars').innerHTML = (s.roleShares || []).map(r => `
-            <div class="role-block">
-              <div class="role-row">
-                <div class="rname">${getRoleIcon(r.role)} ${r.role}</div>
-                <div class="bar"><i style="width:${r.share}%"></i></div>
-                <div class="pct">${r.share}% · ${r.winrate}% WR</div>
-              </div>
-              <div class="lane-heroes">
-                ${(r.heroes || []).map(h => `<img src="${h.icon}" alt="${h.name}" title="${h.name} · ${h.games} игр" loading="lazy" onerror="this.remove()">`).join('')}
-              </div>
-            </div>`).join('') || '<div class="hint">Нет данных</div>';
+                <div class="role-block">
+                  <div class="role-row">
+                    <div class="rname">${getRoleIcon(r.role)} ${r.role}</div>
+                    <div class="bar"><i style="width:${r.share}%"></i></div>
+                    <div class="pct">${r.share}% · ${r.winrate}% WR</div>
+                  </div>
+                  <div class="lane-heroes">
+                    ${(r.heroes || []).map(h => `<img src="${h.icon}" alt="${h.name}" title="${h.name} · ${h.games} игр" loading="lazy" onerror="this.remove()">`).join('')}
+                  </div>
+                </div>`).join('') || '<div class="hint">Нет данных</div>';
             document.getElementById('rolesPanel').style.display = 'block';
         }
 
@@ -1685,6 +1991,8 @@
                     (trendCache.heroes || []).forEach(h => heroMetaMap[h.heroId] = { name: h.heroName, icon: h.heroIcon });
                     renderRecentStrip();
                     if (currentStats) renderWinNote(currentStats);
+                    renderMatchesPanel();
+                    document.getElementById('matchesPanel').style.display = 'block';
                 } catch (e) { console.error(e); return; }
             }
             renderTrendsForLimit(limit);
@@ -1692,7 +2000,8 @@
 
         function aggregate(matches) {
             const heroAgg = {}, roleAgg = {};
-            let totalW = 0, totalL = 0, partyW = 0, partyT = 0, normalW = 0, normalT = 0;
+            let totalW = 0, totalL = 0, partyW = 0, partyT = 0;
+            let normalW = 0, normalT = 0, turboW = 0, turboT = 0;
             const lane = [0, 0, 0, 0, 0];
             matches.forEach(m => {
                 if (m.won) totalW++; else totalL++;
@@ -1702,8 +2011,11 @@
                     roleAgg[m.laneRole] = roleAgg[m.laneRole] || { g: 0, w: 0 }; roleAgg[m.laneRole].g++; if (m.won) roleAgg[m.laneRole].w++;
                 }
                 if (m.partySize > 1) { partyT++; if (m.won) partyW++; }
-                if (m.gameMode === 22) { normalT++; if (m.won) normalW++; }
+                const gm = Number(m.gameMode);
+                if (gm === 23) { turboT++; if (m.won) turboW++; }
+                else if (gm !== 0) { normalT++; if (m.won) normalW++; }
             });
+            const total = totalW + totalL;
             const heroes = Object.entries(heroAgg).map(([id, v]) => {
                 const meta = heroMetaMap[id] || { name: 'Unknown', icon: '' };
                 return { heroId: +id, heroName: meta.name, heroIcon: meta.icon, games: v.g, wins: v.w, winrate: v.g ? +(v.w / v.g * 100).toFixed(1) : 0 };
@@ -1711,9 +2023,14 @@
             const roleNames = { 1: 'Safe Lane', 2: 'Mid Lane', 3: 'Off Lane', 4: 'Support' };
             const roles = Object.entries(roleAgg).map(([id, v]) => ({ role: roleNames[id], games: v.g, wins: v.w, winrate: v.g ? +(v.w / v.g * 100).toFixed(1) : 0 })).sort((a, b) => b.games - a.games);
             return {
-                winrate: totalW + totalL ? +(totalW / (totalW + totalL) * 100).toFixed(1) : 0,
+                winrate: total ? +(totalW / total * 100).toFixed(1) : 0,
                 partyWinrate: partyT ? +(partyW / partyT * 100).toFixed(1) : 0,
                 normalWinrate: normalT ? +(normalW / normalT * 100).toFixed(1) : 0,
+                normalMatches: normalT,
+                normalShare: total ? +(normalT / total * 100).toFixed(1) : 0,
+                turboWinrate: turboT ? +(turboW / turboT * 100).toFixed(1) : 0,
+                turboMatches: turboT,
+                turboShare: total ? +(turboT / total * 100).toFixed(1) : 0,
                 laneSafe: lane[1], laneMid: lane[2], laneOff: lane[3], laneSupport: lane[4], heroes, roles, matches
             };
         }
@@ -1721,7 +2038,10 @@
         function renderTrendsForLimit(limit) {
             document.querySelectorAll('.trend-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.limit) === limit));
             const all = trendCache.matches || [];
-            const subset = all.slice(0, limit);
+            const filtered = currentGameMode === null
+                ? all
+                : all.filter(m => Number(m.gameMode) === currentGameMode);
+            const subset = filtered.slice(0, limit);
             const d = aggregate(subset);
             drawTrendsChart(d);
             document.getElementById('trendsMatches').innerHTML = d.matches.map(m => `<div class="trend-match ${m.won ? 'win' : 'loss'}" title="${m.won ? 'Победа' : 'Поражение'}"></div>`).join('');
@@ -1732,7 +2052,17 @@
                 `<span class="lp-off">${d.laneOff}</span><span class="sep">–</span>` +
                 `<span class="lp-sup">${d.laneSupport}</span>`;
             document.getElementById('trendParty').innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="opacity:.6"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>${d.partyWinrate}%`;
-            document.getElementById('trendNormal').innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="opacity:.6"><path d="M21.6 11.7c0-.58-.47-1.05-1.05-1.05H3.45c-.58 0-1.05.47-1.05 1.05v.6c0 .58.47 1.05 1.05 1.05h17.1c.58 0 1.05-.47 1.05-1.05v-.6z"/></svg>${d.normalWinrate}%`;
+
+            // Доля матчей в значении, WR — отдельной строкой ниже
+            document.getElementById('trendNormal').innerHTML =
+                `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="opacity:.6"><path d="M21.6 11.7c0-.58-.47-1.05-1.05-1.05H3.45c-.58 0-1.05.47-1.05 1.05v.6c0 .58.47 1.05 1.05 1.05h17.1c.58 0 1.05-.47 1.05-1.05v-.6z"/></svg>${d.normalShare}% <span style="opacity:.5;font-size:12px">(${d.normalMatches})</span>`;
+            document.getElementById('trendNormalWr').innerHTML =
+                `WR <b style="color:${d.normalWinrate >= 50 ? 'var(--good)' : 'var(--bad)'}">${d.normalWinrate}%</b>`;
+
+            document.getElementById('trendTurbo').innerHTML =
+                `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="opacity:.6"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>${d.turboShare}% <span style="opacity:.5;font-size:12px">(${d.turboMatches})</span>`;
+            document.getElementById('trendTurboWr').innerHTML =
+                `WR <b style="color:${d.turboWinrate >= 50 ? 'var(--good)' : 'var(--bad)'}">${d.turboWinrate}%</b>`;
         }
 
         function renderRecentStrip() {
@@ -1773,9 +2103,7 @@
                 wrap.textContent = 'Серия: —';
             }
 
-            // Лучший герой: портрет как в «Самых играемых героях» + статистика под ним
             const heroes = (s.topHeroes || []).filter(h => h.games >= 3);
-            const bestWrap = document.getElementById('wrBest');
             const bestText = document.getElementById('wrBestText');
             const heroImgWrap = document.getElementById('wrBestHeroImg');
             const initEl = document.getElementById('wrBestInit');
@@ -1808,6 +2136,122 @@
             }
         }
 
+        /* ===== Компактный список матчей как в STRATZ ===== */
+
+        function formatDuration(sec) {
+            if (!sec) return '—';
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${m}:${String(s).padStart(2, '0')}`;
+        }
+
+        function formatAgo(ts) {
+            if (!ts) return '';
+            const diff = Math.floor(Date.now() / 1000) - ts;
+            if (diff < 60) return 'только что';
+            const mins = Math.floor(diff / 60);
+            if (mins < 60) return `${mins} мин.`;
+            const hours = Math.floor(mins / 60);
+            if (hours < 24) return `${hours} ч.`;
+            const days = Math.floor(hours / 24);
+            if (days < 30) return `${days} дн.`;
+            const months = Math.floor(days / 30);
+            if (months < 12) return `${months} мес.`;
+            return `${Math.floor(months / 12)} г.`;
+        }
+
+        function renderMatchesPanel() {
+            if (!trendCache) return;
+            const matches = trendCache.matches || [];
+            const filtersEl = document.getElementById('matchFilters');
+            const listEl = document.getElementById('matchList');
+            const showAllBtn = document.getElementById('showAllMatchesBtn');
+
+            const modeCounts = {};
+            matches.forEach(m => {
+                const gm = Number(m.gameMode) || 0;
+                if (gm === 0) return;
+                modeCounts[gm] = (modeCounts[gm] || 0) + 1;
+            });
+            const modes = Object.entries(modeCounts)
+                .sort((a, b) => b[1] - a[1])
+                .map(([gm, cnt]) => ({ gm: parseInt(gm, 10), name: GAME_MODE_NAMES[parseInt(gm, 10)] || `Mode ${gm}`, cnt }));
+
+            const chips = [];
+            chips.push(`<div class="mode-chip ${currentGameMode === null ? 'active' : ''}" data-mode="">Все<span class="mc-count">${matches.length}</span></div>`);
+            modes.forEach(m => {
+                chips.push(`<div class="mode-chip ${currentGameMode === m.gm ? 'active' : ''}" data-mode="${m.gm}">${escapeHtml(m.name)}<span class="mc-count">${m.cnt}</span></div>`);
+            });
+            filtersEl.innerHTML = chips.join('');
+            filtersEl.querySelectorAll('.mode-chip').forEach(el => {
+                el.addEventListener('click', () => {
+                    const v = el.dataset.mode;
+                    currentGameMode = v === '' ? null : parseInt(v, 10);
+                    matchExpanded = false;
+                    renderMatchesPanel();
+                    if (trendCache) renderTrendsForLimit(parseInt(document.querySelector('.trend-btn.active')?.dataset.limit || '25', 10));
+                });
+            });
+
+            const filtered = currentGameMode === null
+                ? matches
+                : matches.filter(m => Number(m.gameMode) === currentGameMode);
+
+            if (!filtered.length) {
+                listEl.innerHTML = '<div class="hint">Нет матчей для выбранного режима</div>';
+                showAllBtn.style.display = 'none';
+                return;
+            }
+
+            const visible = matchExpanded ? filtered : filtered.slice(0, 5);
+            const rankImg = currentStats && currentStats.rankIndex > 0 ? `/api/v1/rank-image/${currentStats.rankIndex}` : '';
+
+            listEl.innerHTML = visible.map(m => {
+                const hero = heroMetaMap[m.heroId] || { name: 'Unknown', icon: '' };
+                const roleKey = m.laneRole === 4 ? 'Support' : (LANE_NAMES[m.laneRole] || '');
+                const roleSvg = roleIcons[roleKey] || '';
+                return `<a class="match-row ${m.won ? 'win' : 'loss'}" href="https://www.opendota.com/matches/${m.matchId}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(hero.name)} · ${LANE_NAMES[m.laneRole] || ''} · ${GAME_MODE_NAMES[Number(m.gameMode)] || ''}">
+                        <div class="match-hero-box">
+                            ${hero.icon ? `<img src="${hero.icon}" alt="${escapeHtml(hero.name)}" onerror="this.remove()">` : ''}
+                            ${roleSvg ? `<span class="mh-role">${roleSvg}</span>` : ''}
+                        </div>
+                        <span class="match-outcome ${m.won ? 'win' : 'loss'}">${m.won ? 'В' : 'П'}</span>
+                        <span class="match-kda">
+                            <span class="mk-k">${m.kills ?? 0}</span><span class="mk-sep">/</span>
+                            <span class="mk-d">${m.deaths ?? 0}</span><span class="mk-sep">/</span>
+                            <span class="mk-a">${m.assists ?? 0}</span>
+                        </span>
+                        <span class="match-name">${escapeHtml(hero.name)}</span>
+                        <span class="match-right">
+                            ${rankImg ? `<span class="match-rank"><img src="${rankImg}" alt="" onerror="this.remove()"></span>` : ''}
+                            <span class="match-meta">
+                                <span class="match-duration">${formatDuration(m.duration)}</span>
+                                <span class="match-ago">${formatAgo(m.startTime)}</span>
+                            </span>
+                        </span>
+                    </a>`;
+            }).join('');
+
+            if (filtered.length > 5) {
+                showAllBtn.style.display = 'block';
+                showAllBtn.textContent = matchExpanded
+                    ? `Свернуть (показано ${filtered.length})`
+                    : `Показать все матчи (${filtered.length})`;
+            } else {
+                showAllBtn.style.display = 'none';
+            }
+        }
+
+        document.getElementById('showAllMatchesBtn').addEventListener('click', () => {
+            matchExpanded = !matchExpanded;
+            renderMatchesPanel();
+        });
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        /* ===== Тултип секторов ===== */
         const heroTooltip = document.getElementById('heroTooltip');
 
         function showSectorTooltip(e, title, wins, losses) {
@@ -1918,14 +2362,14 @@
             }
 
             chart.innerHTML = `<svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-            <defs><filter id="shadow_t"><feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="black"/></filter>${heroDefs}</defs>
-            <g>${heroSectors}</g>
-            <g>${heroLabels}</g>
-            <g>${roleSectors}</g>
-            <g>${roleLabels}</g>
-            <circle cx="160" cy="160" r="20" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
-            <text x="160" y="166" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="18" font-weight="bold" pointer-events="none">?</text>
-            </svg>`;
+                <defs><filter id="shadow_t"><feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="black"/></filter>${heroDefs}</defs>
+                <g>${heroSectors}</g>
+                <g>${heroLabels}</g>
+                <g>${roleSectors}</g>
+                <g>${roleLabels}</g>
+                <circle cx="160" cy="160" r="20" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+                <text x="160" y="166" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="18" font-weight="bold" pointer-events="none">?</text>
+                </svg>`;
             bindTrendSectors(d);
         }
 
