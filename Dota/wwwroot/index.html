@@ -45,7 +45,7 @@
         }
 
         .wrap {
-            max-width: 1120px;
+            max-width: 1220px;
             margin: 0 auto
         }
 
@@ -360,19 +360,25 @@
             letter-spacing: .5px
         }
 
+        /* ===== Сетка карточек ===== */
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
-            gap: 14px
+            grid-template-columns: 1fr 1fr 1fr 1fr 1.45fr 1fr;
+            gap: 14px;
+            align-items: stretch
         }
 
         .card {
             background: linear-gradient(150deg,rgba(255,77,109,.13),rgba(139,92,246,.13));
-            padding: 20px 16px;
+            padding: 20px 12px;
             border-radius: 20px;
             text-align: center;
             border: 1px solid var(--line);
-            transition: .25s
+            transition: .25s;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center
         }
 
             .card:hover {
@@ -381,25 +387,48 @@
             }
 
             .card .lbl {
-                font-size: 12px;
+                font-size: 11px;
                 color: var(--mut);
                 margin-bottom: 8px;
                 font-weight: 600;
                 text-transform: uppercase;
-                letter-spacing: .8px
+                letter-spacing: .7px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis
             }
 
             .card .val {
-                font-size: 30px;
+                font-size: 28px;
                 font-weight: 900;
                 line-height: 1.1;
                 letter-spacing: -.5px
             }
 
                 .card .val.small {
-                    font-size: 20px;
-                    white-space: nowrap
+                    font-size: 22px;
+                    letter-spacing: -.8px;
+                    white-space: nowrap;
+                    font-variant-numeric: tabular-nums;
+                    overflow: hidden;
+                    text-overflow: clip
                 }
+
+        #kdaDetail {
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: -.8px;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums
+        }
+
+        #kda.good {
+            color: var(--good)
+        }
+
+        #kda.bad {
+            color: var(--bad)
+        }
 
         .two {
             display: grid;
@@ -436,6 +465,159 @@
             height: 11px;
             border-radius: 50%
         }
+
+        .recent-strip {
+            display: flex;
+            gap: 4px;
+            justify-content: center;
+            margin-top: 12px;
+            min-height: 22px
+        }
+
+            .recent-strip .rm {
+                width: 16px;
+                height: 22px;
+                border-radius: 5px;
+                background: rgba(255,255,255,.08);
+                transition: .15s
+            }
+
+                .recent-strip .rm.win {
+                    background: linear-gradient(180deg, #34d399, #10b981)
+                }
+
+                .recent-strip .rm.loss {
+                    background: linear-gradient(180deg, #ff6b81, #e94560)
+                }
+
+                .recent-strip .rm:hover {
+                    transform: translateY(-2px)
+                }
+
+        .wr-note {
+            margin-top: 14px;
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: linear-gradient(150deg, rgba(34,211,238,.08), rgba(139,92,246,.10));
+            border: 1px solid var(--line);
+            text-align: center;
+            animation: rise .5s ease both
+        }
+
+        .wr-verdict {
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: -.2px;
+            margin-bottom: 10px
+        }
+
+            .wr-verdict .pos {
+                color: var(--good)
+            }
+
+            .wr-verdict .neg {
+                color: var(--bad)
+            }
+
+        .wr-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 12px
+        }
+
+        .wr-chip {
+            font-size: 12px;
+            color: var(--mut);
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: rgba(255,255,255,.05);
+            border: 1px solid var(--line);
+            white-space: nowrap
+        }
+
+            .wr-chip b {
+                color: var(--txt);
+                font-weight: 800
+            }
+
+            .wr-chip.hot b {
+                color: var(--good)
+            }
+
+            .wr-chip.cold b {
+                color: var(--bad)
+            }
+
+        /* ===== Лучший герой: портрет как в «Самых играемых героях» + статистика под ним ===== */
+        .wr-best {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px
+        }
+
+        .wr-best-hero-img {
+            position: relative;
+            width: 140px;
+            height: 78px;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            box-shadow: 0 8px 22px rgba(0,0,0,.35)
+        }
+
+            .wr-best-hero-img .init {
+                position: absolute;
+                font-size: 30px;
+                font-weight: 800;
+                color: rgba(255,255,255,.92);
+                text-shadow: 0 2px 6px rgba(0,0,0,.4)
+            }
+
+            .wr-best-hero-img .badge {
+                position: absolute;
+                bottom: 4px;
+                right: 6px;
+                font-size: 10px;
+                font-weight: 700;
+                color: #fff;
+                background: rgba(0,0,0,.5);
+                padding: 1px 6px;
+                border-radius: 6px
+            }
+
+            .wr-best-hero-img img {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: cover
+            }
+
+        .wr-best-text {
+            font-size: 12px;
+            color: var(--mut);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%
+        }
+
+            .wr-best-text b {
+                color: var(--txt);
+                font-weight: 800
+            }
+
+            .wr-best-text .wr-best-pct {
+                color: var(--good);
+                font-weight: 800
+            }
 
         .radar-description {
             margin-top: 20px;
@@ -893,13 +1075,25 @@
             width: 320px;
             max-width: 100%;
             height: 320px;
-            margin: 0 auto
+            margin: 0 auto;
+            position: relative
         }
 
             .trends-chart svg {
                 width: 100%;
                 height: 100%
             }
+
+            .trends-chart .hero-sector,
+            .trends-chart .role-sector {
+                cursor: pointer;
+                transition: fill-opacity .15s
+            }
+
+                .trends-chart .hero-sector:hover,
+                .trends-chart .role-sector:hover {
+                    fill-opacity: .75
+                }
 
         .trends-matches {
             display: flex;
@@ -962,6 +1156,45 @@
             letter-spacing: 1px
         }
 
+        .lane-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 8px;
+            font-size: 11px;
+            color: var(--mut)
+        }
+
+            .lane-legend span {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                white-space: nowrap
+            }
+
+            .lane-legend .dot {
+                width: 9px;
+                height: 9px;
+                border-radius: 50%;
+                display: inline-block
+            }
+
+        .lp-safe-bg {
+            background: #60a5fa
+        }
+
+        .lp-mid-bg {
+            background: #22d3ee
+        }
+
+        .lp-off-bg {
+            background: #fbbf24
+        }
+
+        .lp-sup-bg {
+            background: #34d399
+        }
+
         .lp-safe {
             color: #60a5fa
         }
@@ -983,11 +1216,93 @@
             margin: 0 4px
         }
 
+        .hero-tooltip {
+            position: fixed;
+            z-index: 1000;
+            pointer-events: none;
+            opacity: 0;
+            transform: translate(-50%, -100%);
+            transition: opacity .12s;
+            background: rgba(13, 17, 28, .96);
+            border: 1px solid rgba(255,255,255,.14);
+            border-radius: 12px;
+            padding: 10px 14px;
+            box-shadow: 0 14px 36px rgba(0,0,0,.55);
+            font-size: 13px;
+            color: var(--txt);
+            white-space: nowrap;
+            backdrop-filter: blur(8px)
+        }
+
+            .hero-tooltip.show {
+                opacity: 1
+            }
+
+            .hero-tooltip .tt-name {
+                font-weight: 800;
+                margin-bottom: 4px;
+                font-size: 13px
+            }
+
+            .hero-tooltip .tt-line {
+                color: var(--mut);
+                font-size: 12px
+            }
+
+                .hero-tooltip .tt-line b {
+                    color: var(--txt);
+                    font-weight: 800
+                }
+
+                    .hero-tooltip .tt-line b.w {
+                        color: var(--good)
+                    }
+
+                    .hero-tooltip .tt-line b.l {
+                        color: var(--bad)
+                    }
+
         footer {
             text-align: center;
             color: rgba(255,255,255,.3);
             font-size: 12px;
-            padding: 20px 0 8px
+            padding: 20px 0 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px
+        }
+
+        .gh-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: rgba(255,255,255,.55);
+            text-decoration: none;
+            transition: .2s;
+            font-weight: 600
+        }
+
+            .gh-link:hover {
+                color: #fff
+            }
+
+            .gh-link svg {
+                width: 26px;
+                height: 26px;
+                fill: currentColor;
+                transition: transform .2s
+            }
+
+                .gh-link svg:hover,
+                .gh-link:hover svg {
+                    transform: scale(1.12)
+                }
+
+        @media(max-width:1024px) {
+            .grid {
+                grid-template-columns: repeat(3, 1fr)
+            }
         }
 
         @media(max-width:860px) {
@@ -1013,6 +1328,10 @@
                 padding: 20px
             }
 
+            .grid {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
             .ph-medal-wrap {
                 margin: 0 auto
             }
@@ -1031,7 +1350,8 @@
                     margin-left: auto
                 }
 
-            .hero-img {
+            .hero-img,
+            .wr-best-hero-img {
                 width: 110px;
                 height: 62px
             }
@@ -1099,6 +1419,22 @@
                         <span><i class="dot" style="background:#22c55e"></i>Победы <b id="dWin">0</b></span>
                         <span><i class="dot" style="background:#e94560"></i>Поражения <b id="dLoss">0</b></span>
                     </div>
+                    <div class="recent-strip" id="recentStrip" aria-label="Последние 10 матчей"></div>
+                    <div class="wr-note" id="wrNote">
+                        <div class="wr-verdict" id="wrVerdict">—</div>
+                        <div class="wr-chips">
+                            <span class="wr-chip"><b id="wrTotal">0</b> матчей</span>
+                            <span class="wr-chip" id="wrStreakWrap">—</span>
+                        </div>
+                        <div class="wr-best" id="wrBest">
+                            <div class="wr-best-hero-img" id="wrBestHeroImg">
+                                <span class="init" id="wrBestInit"></span>
+                                <span class="badge" id="wrBestBadge"></span>
+                                <img id="wrBestImg" alt="">
+                            </div>
+                            <div class="wr-best-text" id="wrBestText">Лучший герой: —</div>
+                        </div>
+                    </div>
                 </div>
                 <div class="chart-box">
                     <div class="panel-header" style="justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="#ff4d6d" stroke-width="2" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" /></svg><h3>Профиль игрока</h3></div>
@@ -1128,7 +1464,16 @@
                     <div class="trends-matches" id="trendsMatches"></div>
                     <div class="trends-stats">
                         <div class="trend-stat"><div class="trend-stat-label">Показатель побед в матчах</div><div class="trend-stat-value" id="trendWinrate">—</div></div>
-                        <div class="trend-stat"><div class="trend-stat-label">Запись по линии</div><div class="trend-stat-value lane-record" id="trendLane">—</div></div>
+                        <div class="trend-stat">
+                            <div class="trend-stat-label">Запись по линии</div>
+                            <div class="trend-stat-value lane-record" id="trendLane">—</div>
+                            <div class="lane-legend">
+                                <span><i class="dot lp-safe-bg"></i>Safe</span>
+                                <span><i class="dot lp-mid-bg"></i>Mid</span>
+                                <span><i class="dot lp-off-bg"></i>Off</span>
+                                <span><i class="dot lp-sup-bg"></i>Supp</span>
+                            </div>
+                        </div>
                         <div class="trend-stat"><div class="trend-stat-label">Групповой подбор</div><div class="trend-stat-value" id="trendParty">—</div></div>
                         <div class="trend-stat"><div class="trend-stat-label">Обычная</div><div class="trend-stat-value" id="trendNormal">—</div></div>
                     </div>
@@ -1172,13 +1517,20 @@
             <div id="roleBars"></div>
         </div>
 
-        <footer>Данные: OpenDota · Иконки рангов: STRATZ · Проект не связан с Valve</footer>
+        <footer>
+            <div>Данные: OpenDota · Иконки рангов: STRATZ · Проект не связан с Valve</div>
+            <a class="gh-link" href="https://github.com/progcrsdk/DotaYearStat" target="_blank" rel="noopener noreferrer" title="GitHub: progcrsdk/DotaYearStat" aria-label="GitHub репозиторий">
+                <svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-mark-github" viewBox="0 0 24 24" width="32" height="32" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"></path></svg>
+                <span>GitHub</span>
+            </a>
+        </footer>
     </div>
 
+    <div class="hero-tooltip" id="heroTooltip"></div>
+
     <script>
-        // ===== Выбор года (добавлено) =====
         const yearSel = document.getElementById('year');
-        for (let y = new Date().getFullYear(); y >= 2013; y--)yearSel.add(new Option(y, y));
+        for (let y = new Date().getFullYear(); y >= 2013; y--) yearSel.add(new Option(y, y));
 
         const roleIcons = {
             'Hard Support': `<svg viewBox="0 0 24 24" width="16" height="16"><path fill-rule="evenodd" clip-rule="evenodd" d="M18.442 17.96l2.167-1.289a1.216 1.216 0 011.286.03l1.929 1.278a.392.392 0 01.005.65c-1.77 1.219-8 5.371-10.743 5.371-.926 0-7.725-2.097-7.725-2.097V14.69h2.704c.883 0 1.741.27 2.46.777l1.635 1.152h3.671c.44 0 1.484 0 1.484 1.342 0 1.453-1.143 1.453-1.484 1.453h-5.395a.564.564 0 00-.565.56c0 .308.254.558.565.558h5.75s.82.006 1.473-.578c.414-.368.783-.972.783-1.993z" fill="#DEDEDE"/><path fill-rule="evenodd" clip-rule="evenodd" d="M4.399 14.667c0-.602-.494-1.09-1.1-1.09h-2.2c-.606 0-1.099.488-1.099 1.09v7.214c0 .602.493 1.09 1.099 1.09h2.2c.607 0 1.1-.488 1.1-1.09v-7.214z" fill="url(#wrist_hs)" fill-opacity="0.7"/><path fill-rule="evenodd" clip-rule="evenodd" d="M23.594 10.114a.142.142 0 00.002-.274c-1.165-.402-2.238-1.461-2.635-2.62a.142.142 0 00-.274 0c-.39 1.16-1.443 2.247-2.6 2.63a.141.141 0 00-.003.273c1.158.402 2.21 1.465 2.603 2.617a.142.142 0 00.274 0c.397-1.162 1.468-2.232 2.633-2.626z" fill="url(#sparks_hs)"/><defs><linearGradient id="wrist_hs" x1="2.199" y1="13.577" x2="2.199" y2="22.971" gradientUnits="userSpaceOnUse"><stop stop-color="#DEDEDE"/><stop offset="1" stop-color="#7B7373"/></linearGradient><linearGradient id="sparks_hs" x1="7.5" y1="0" x2="24" y2="13.5" gradientUnits="userSpaceOnUse"><stop stop-color="hsl(155,31%,48%)"/><stop offset="1" stop-color="hsl(158,78%,28%)"/></linearGradient></defs></svg>`,
@@ -1196,27 +1548,27 @@
             const [c1, c2] = colors[(h.primaryAttr || 'all').toLowerCase()] || colors.all;
             const ini = (h.heroName || '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
             return `<div class="hero-img" style="background:linear-gradient(135deg,${c1},${c2})">
-        <span class="init">${ini}</span><span class="badge">${(h.primaryAttr || '').toUpperCase()}</span>
-        <img src="${h.heroImage}" onerror="this.remove()" alt="${h.heroName}"></div>`;
+            <span class="init">${ini}</span><span class="badge">${(h.primaryAttr || '').toUpperCase()}</span>
+            <img src="${h.heroImage}" onerror="this.remove()" alt="${h.heroName}"></div>`;
         }
         function renderHero(h) {
             const wrClass = h.winrate >= 50 ? 'wr' : 'wr bad';
             return `<div class="hero-row">${heroAvatar(h)}
-        <div class="hero-mid"><div class="name">${getRoleIcon(h.role || '')} ${h.heroName}</div>
-        <div class="bar"><i style="width:${h.winrate}%"></i></div>
-        <div class="hero-stats"><span>${h.games} игр</span><span>${h.wins} побед</span><span class="${wrClass}">${h.winrate}% WR</span></div></div></div>`;
+            <div class="hero-mid"><div class="name">${getRoleIcon(h.role || '')} ${h.heroName}</div>
+            <div class="bar"><i style="width:${h.winrate}%"></i></div>
+            <div class="hero-stats"><span>${h.games} игр</span><span>${h.wins} побед</span><span class="${wrClass}">${h.winrate}% WR</span></div></div></div>`;
         }
         function renderPeer(p) {
             const wrClass = p.winrate >= 50 ? 'wr' : 'wr bad';
             const steam64 = p.accountId ? (76561197960265728n + BigInt(p.accountId)).toString() : '';
             const href = steam64 ? `https://steamcommunity.com/profiles/${steam64}/` : '#';
             return `<a class="peer-row" href="${href}" target="_blank" rel="noopener noreferrer">
-        <img src="${p.avatarUrl || 'https://via.placeholder.com/56'}" alt="">
-        <div class="peer-mid">
-          <div class="pname">${p.personaName}<span class="peer-ext">↗</span></div>
-          <div class="pstats"><span>${p.games} игр</span><span>${p.wins} побед</span><span class="${wrClass}">${p.winrate}% WR</span></div>
-        </div>
-        <div class="peer-games">${p.games}</div></a>`;
+            <img src="${p.avatarUrl || 'https://via.placeholder.com/56'}" alt="">
+            <div class="peer-mid">
+              <div class="pname">${p.personaName}<span class="peer-ext">↗</span></div>
+              <div class="pstats"><span>${p.games} игр</span><span>${p.wins} побед</span><span class="${wrClass}">${p.winrate}% WR</span></div>
+            </div>
+            <div class="peer-games">${p.games}</div></a>`;
         }
 
         function getSteamId() {
@@ -1231,6 +1583,7 @@
             const err = document.getElementById('error'), load = document.getElementById('loading');
             err.style.display = 'none'; document.querySelectorAll('.panel').forEach(p => p.style.display = 'none'); load.style.display = 'block';
             trendCache = null;
+            currentStats = null;
             try {
                 let sid = getSteamId();
                 if (!sid && /\/(id|profiles)\/[A-Za-z0-9_.]+/.test(url)) {
@@ -1251,7 +1604,10 @@
             finally { load.style.display = 'none'; }
         }
 
+        let currentStats = null;
+
         function render(s) {
+            currentStats = s;
             document.getElementById('avatar').src = s.avatarUrl || 'https://via.placeholder.com/96';
             document.getElementById('playerName').textContent = s.personaName;
             document.getElementById('steamLink').href = s.steamId ? `https://steamcommunity.com/profiles/${s.steamId}/` : '#';
@@ -1263,23 +1619,33 @@
                 const starsLayer = (!s.isImmortal && s.rankStars >= 1 && s.rankStars <= 5)
                     ? `<image href="/api/v1/rank-star/${s.rankStars}" width="256" height="256"/>` : '';
                 pm.innerHTML = `<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
-            <image href="/api/v1/rank-image/${s.rankIndex}" width="256" height="256"/>${starsLayer}</svg>
-          <div class="ph-medal-name">${s.rankName}</div>`;
+                <image href="/api/v1/rank-image/${s.rankIndex}" width="256" height="256"/>${starsLayer}</svg>
+              <div class="ph-medal-name">${s.rankName}</div>`;
             } else { pm.innerHTML = '<div class="ph-medal-name" style="opacity:.5">Unranked</div>'; }
             document.getElementById('totalMatches').textContent = s.totalMatches;
             document.getElementById('wins').textContent = s.wins;
             document.getElementById('losses').textContent = s.losses;
-            document.getElementById('kda').textContent = (s.avgKda || 0).toFixed(2);
-            document.getElementById('kdaDetail').textContent = `${s.avgKills}/${s.avgDeaths}/${s.avgAssists}`;
+
+            const kdaEl = document.getElementById('kda');
+            kdaEl.textContent = (s.avgKda || 0).toFixed(2);
+            kdaEl.classList.remove('good', 'bad');
+            if ((s.avgKda || 0) >= 4) kdaEl.classList.add('good');
+            else if ((s.avgKda || 0) < 2) kdaEl.classList.add('bad');
+
+            const fmt = v => (typeof v === 'number' ? v : parseFloat(v) || 0).toFixed(2);
+            document.getElementById('kdaDetail').textContent =
+                `${fmt(s.avgKills)}/${fmt(s.avgDeaths)}/${fmt(s.avgAssists)}`;
+
             document.getElementById('uniqHeroes').textContent = s.uniqueHeroes || 0;
             document.getElementById('results').style.display = 'block';
             document.getElementById('achGrid').innerHTML = (s.achievements || []).map(a => `
-        <div class="ach" style="--c:${a.color}"><div class="ic">${a.icon}</div>
-        <div class="t">${a.title}</div><div class="d">${a.description}</div></div>`).join('');
+            <div class="ach" style="--c:${a.color}"><div class="ic">${a.icon}</div>
+            <div class="t">${a.title}</div><div class="d">${a.description}</div></div>`).join('');
             document.getElementById('achPanel').style.display = 'block';
             drawDonut(s.wins, s.losses);
             document.getElementById('dWin').textContent = s.wins;
             document.getElementById('dLoss').textContent = s.losses;
+            renderWinNote(s);
             drawRadar(s);
             document.getElementById('charts').style.display = 'block';
             loadTrends(25);
@@ -1292,16 +1658,16 @@
             document.getElementById('topPeers').innerHTML = (s.topPeers || []).map(renderPeer).join('') || '<div class="hint">Нет данных</div>';
             document.getElementById('peersPanel').style.display = 'block';
             document.getElementById('roleBars').innerHTML = (s.roleShares || []).map(r => `
-        <div class="role-block">
-          <div class="role-row">
-            <div class="rname">${getRoleIcon(r.role)} ${r.role}</div>
-            <div class="bar"><i style="width:${r.share}%"></i></div>
-            <div class="pct">${r.share}% · ${r.winrate}% WR</div>
-          </div>
-          <div class="lane-heroes">
-            ${(r.heroes || []).map(h => `<img src="${h.icon}" alt="${h.name}" title="${h.name} · ${h.games} игр" loading="lazy" onerror="this.remove()">`).join('')}
-          </div>
-        </div>`).join('') || '<div class="hint">Нет данных</div>';
+            <div class="role-block">
+              <div class="role-row">
+                <div class="rname">${getRoleIcon(r.role)} ${r.role}</div>
+                <div class="bar"><i style="width:${r.share}%"></i></div>
+                <div class="pct">${r.share}% · ${r.winrate}% WR</div>
+              </div>
+              <div class="lane-heroes">
+                ${(r.heroes || []).map(h => `<img src="${h.icon}" alt="${h.name}" title="${h.name} · ${h.games} игр" loading="lazy" onerror="this.remove()">`).join('')}
+              </div>
+            </div>`).join('') || '<div class="hint">Нет данных</div>';
             document.getElementById('rolesPanel').style.display = 'block';
         }
 
@@ -1317,6 +1683,8 @@
                     trendCache = await res.json();
                     heroMetaMap = {};
                     (trendCache.heroes || []).forEach(h => heroMetaMap[h.heroId] = { name: h.heroName, icon: h.heroIcon });
+                    renderRecentStrip();
+                    if (currentStats) renderWinNote(currentStats);
                 } catch (e) { console.error(e); return; }
             }
             renderTrendsForLimit(limit);
@@ -1367,6 +1735,130 @@
             document.getElementById('trendNormal').innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="opacity:.6"><path d="M21.6 11.7c0-.58-.47-1.05-1.05-1.05H3.45c-.58 0-1.05.47-1.05 1.05v.6c0 .58.47 1.05 1.05 1.05h17.1c.58 0 1.05-.47 1.05-1.05v-.6z"/></svg>${d.normalWinrate}%`;
         }
 
+        function renderRecentStrip() {
+            const el = document.getElementById('recentStrip');
+            const matches = (trendCache && trendCache.matches) || [];
+            const last = matches.slice(0, 10);
+            if (!last.length) { el.innerHTML = ''; return; }
+            el.innerHTML = last.map((m, i) =>
+                `<div class="rm ${m.won ? 'win' : 'loss'}" title="Матч ${i + 1}: ${m.won ? 'Победа' : 'Поражение'}"></div>`
+            ).join('');
+        }
+
+        function renderWinNote(s) {
+            const wr = s.winrate || 0;
+            const total = (s.wins || 0) + (s.losses || 0);
+
+            let verdict, cls;
+            if (wr >= 60) { verdict = 'отличная форма — ты доминируешь'; cls = 'pos'; }
+            else if (wr >= 53) { verdict = 'стабильно выше среднего'; cls = 'pos'; }
+            else if (wr >= 50) { verdict = 'ровный баланс — игра на грани'; cls = 'pos'; }
+            else if (wr >= 45) { verdict = 'чуть ниже 50% — есть что дожать'; cls = 'neg'; }
+            else { verdict = 'тяжёлый год — время перестроиться'; cls = 'neg'; }
+
+            document.getElementById('wrVerdict').innerHTML =
+                `Винрейт <span class="${cls}">${wr.toFixed(2)}%</span> — ${verdict}`;
+            document.getElementById('wrTotal').textContent = total;
+
+            const wrap = document.getElementById('wrStreakWrap');
+            const matches = (trendCache && trendCache.matches) || [];
+            wrap.classList.remove('hot', 'cold');
+            if (matches.length) {
+                const first = !!matches[0].won;
+                let n = 0;
+                for (const m of matches) { if (!!m.won === first) n++; else break; }
+                wrap.innerHTML = `<b>${first ? 'Победная' : 'Проигрышная'} серия:</b> ${n}`;
+                wrap.classList.add(first ? 'hot' : 'cold');
+            } else {
+                wrap.textContent = 'Серия: —';
+            }
+
+            // Лучший герой: портрет как в «Самых играемых героях» + статистика под ним
+            const heroes = (s.topHeroes || []).filter(h => h.games >= 3);
+            const bestWrap = document.getElementById('wrBest');
+            const bestText = document.getElementById('wrBestText');
+            const heroImgWrap = document.getElementById('wrBestHeroImg');
+            const initEl = document.getElementById('wrBestInit');
+            const badgeEl = document.getElementById('wrBestBadge');
+            const imgEl = document.getElementById('wrBestImg');
+
+            if (heroes.length) {
+                const best = heroes.slice().sort((a, b) => b.winrate - a.winrate)[0];
+                bestText.innerHTML =
+                    `Лучший герой: <b>${best.heroName}</b> <span class="wr-best-pct">(${best.winrate}%)</span>`;
+
+                const colors = { str: ['#a93226', '#e74c3c'], agi: ['#1e8449', '#2ecc71'], int: ['#1f618d', '#3498db'], all: ['#6c3483', '#9b59b6'] };
+                const [c1, c2] = colors[(best.primaryAttr || 'all').toLowerCase()] || colors.all;
+                const ini = (best.heroName || '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+                heroImgWrap.style.background = `linear-gradient(135deg,${c1},${c2})`;
+                initEl.textContent = ini;
+                badgeEl.textContent = (best.primaryAttr || '').toUpperCase();
+
+                if (best.heroImage) {
+                    imgEl.src = best.heroImage;
+                    imgEl.alt = best.heroName;
+                    imgEl.style.display = '';
+                    imgEl.onerror = function () { this.style.display = 'none'; };
+                } else {
+                    imgEl.style.display = 'none';
+                }
+            } else {
+                bestText.textContent = 'Лучший герой: —';
+                heroImgWrap.style.display = 'none';
+            }
+        }
+
+        const heroTooltip = document.getElementById('heroTooltip');
+
+        function showSectorTooltip(e, title, wins, losses) {
+            heroTooltip.innerHTML =
+                `<div class="tt-name">${title}</div>
+                     <div class="tt-line">Матчи <b class="w">${wins}</b> – <b class="l">${losses}</b></div>`;
+            heroTooltip.classList.add('show');
+            moveSectorTooltip(e);
+        }
+
+        function moveSectorTooltip(e) {
+            const pad = 14;
+            const rect = heroTooltip.getBoundingClientRect();
+            let x = e.clientX;
+            let y = e.clientY - pad;
+            const half = rect.width / 2;
+            if (x - half < 6) x = half + 6;
+            if (x + half > window.innerWidth - 6) x = window.innerWidth - half - 6;
+            if (y - rect.height < 6) y = e.clientY + rect.height + pad;
+            heroTooltip.style.left = x + 'px';
+            heroTooltip.style.top = y + 'px';
+        }
+
+        function hideSectorTooltip() {
+            heroTooltip.classList.remove('show');
+        }
+
+        function bindTrendSectors(d) {
+            const chart = document.getElementById('trendsChart');
+
+            chart.querySelectorAll('.hero-sector').forEach(el => {
+                const idx = parseInt(el.dataset.heroIdx, 10);
+                const hero = d.heroes[idx];
+                if (!hero) return;
+                const losses = Math.max(0, hero.games - hero.wins);
+                el.addEventListener('mouseenter', e => showSectorTooltip(e, hero.heroName, hero.wins, losses));
+                el.addEventListener('mousemove', moveSectorTooltip);
+                el.addEventListener('mouseleave', hideSectorTooltip);
+            });
+
+            chart.querySelectorAll('.role-sector').forEach(el => {
+                const role = el.dataset.role;
+                const roleData = d.roles.find(r => r.role === role);
+                if (!roleData) return;
+                const losses = Math.max(0, roleData.games - roleData.wins);
+                el.addEventListener('mouseenter', e => showSectorTooltip(e, role, roleData.wins, losses));
+                el.addEventListener('mousemove', moveSectorTooltip);
+                el.addEventListener('mouseleave', hideSectorTooltip);
+            });
+        }
+
         function drawTrendsChart(d) {
             const chart = document.getElementById('trendsChart');
             const totalHeroGames = d.heroes.reduce((s, h) => s + h.games, 0);
@@ -1384,32 +1876,57 @@
                 const path = `M${x1o},${y1o} A${R1},${R1},0,${la},1,${x2o},${y2o} L${x1i},${y1i} A${r1},${r1},0,${la},0,${x2i},${y2i} Z`;
                 const gid = `hero${h.heroId}Grad`;
                 heroDefs += `<radialGradient id="${gid}"><stop offset="0%" stop-color="hsla(${hue},60%,50%,0.6)"/><stop offset="100%" stop-color="hsla(${(hue + 40) % 360},70%,30%,0.6)"/></radialGradient>`;
-                heroSectors += `<path d="${path}" fill="url(#${gid})" fill-opacity="0.4" stroke="#000" stroke-width="0.5"/>`;
+                heroSectors += `<path class="hero-sector" data-hero-idx="${i}" d="${path}" fill="url(#${gid})" fill-opacity="0.4" stroke="#000" stroke-width="0.5"/>`;
                 const iconR = (R1 + r1) / 2; const ix = 160 + iconR * Math.cos(midAngle), iy = 160 + iconR * Math.sin(midAngle); const isz = iconSizes[Math.min(i, iconSizes.length - 1)];
-                heroLabels += `<image xlink:href="${h.heroIcon}" x="${ix - isz / 2}" y="${iy - isz / 2}" width="${isz}" height="${isz}" filter="url(#shadow_t)"/>`;
+                heroLabels += `<image xlink:href="${h.heroIcon}" x="${ix - isz / 2}" y="${iy - isz / 2}" width="${isz}" height="${isz}" filter="url(#shadow_t)" pointer-events="none"/>`;
                 angle = endAngle;
             });
+
             let roleSectors = '', roleLabels = ''; let rAngle = -Math.PI / 2; const R2 = 84, r2 = 37;
-            const roleColors = { 'Safe Lane': 'hsl(230,43%,45%)', 'Mid Lane': 'hsl(188,48%,38%)', 'Off Lane': 'hsl(34,82%,36%)', 'Soft Support': 'hsl(158,78%,28%)', 'Hard Support': 'hsl(155,31%,48%)', 'Support': 'hsl(155,31%,48%)' };
+            const roleColors = {
+                'Safe Lane': 'hsl(230,43%,45%)',
+                'Mid Lane': 'hsl(188,48%,38%)',
+                'Off Lane': 'hsl(34,82%,36%)',
+                'Soft Support': 'hsl(158,78%,28%)',
+                'Hard Support': 'hsl(155,31%,48%)',
+                'Support': 'hsl(155,31%,48%)'
+            };
             if (totalRoleGames > 0) {
                 d.roles.forEach(r => {
-                    const frac = r.games / totalRoleGames; const endAngle = rAngle + frac * 2 * Math.PI; const midAngle = rAngle + frac * Math.PI; const color = roleColors[r.Role] || '#888';
+                    const frac = r.games / totalRoleGames;
+                    const endAngle = rAngle + frac * 2 * Math.PI;
+                    const midAngle = rAngle + frac * Math.PI;
+                    const color = roleColors[r.role] || roleColors[r.Role] || '#888';
                     const x1o = 160 + R2 * Math.cos(rAngle), y1o = 160 + R2 * Math.sin(rAngle);
                     const x2o = 160 + R2 * Math.cos(endAngle), y2o = 160 + R2 * Math.sin(endAngle);
                     const x1i = 160 + r2 * Math.cos(endAngle), y1i = 160 + r2 * Math.sin(endAngle);
-                    const x2i = 160 + r2 * Math.cos(rAngle), y2i = 160 + r2 * Math.sin(rAngle); const la = frac > 0.5 ? 1 : 0;
+                    const x2i = 160 + r2 * Math.cos(rAngle), y2i = 160 + r2 * Math.sin(rAngle);
+                    const la = frac > 0.5 ? 1 : 0;
                     const path = `M${x1o},${y1o} A${R2},${R2},0,${la},1,${x2o},${y2o} L${x1i},${y1i} A${r2},${r2},0,${la},0,${x2i},${y2i} Z`;
-                    roleSectors += `<path d="${path}" fill="${color}" fill-opacity="0.4" stroke="#000" stroke-width="0.5"/>`;
-                    const iconR = (R2 + r2) / 2; const ix = 160 + iconR * Math.cos(midAngle), iy = 160 + iconR * Math.sin(midAngle); const isz = Math.max(6, Math.min(14, Math.round(frac * 22)));
-                    roleLabels += `<g transform="translate(${ix - isz / 2},${iy - isz / 2})">${roleIconsTrend[r.Role] || ''}</g>`;
+                    roleSectors += `<path class="role-sector" data-role="${r.role}" d="${path}" fill="${color}" fill-opacity="0.4" stroke="#000" stroke-width="0.5"/>`;
+
+                    const iconR = (R2 + r2) / 2;
+                    const ix = 160 + iconR * Math.cos(midAngle);
+                    const iy = 160 + iconR * Math.sin(midAngle);
+                    const isz = Math.max(8, Math.min(16, Math.round(frac * 26)));
+                    const iconSvg = (roleIconsTrend[r.role] || '')
+                        .replace(/width="16"/, `width="${isz}"`)
+                        .replace(/height="16"/, `height="${isz}"`);
+                    roleLabels += `<g transform="translate(${ix - isz / 2},${iy - isz / 2})" pointer-events="none">${iconSvg}</g>`;
                     rAngle = endAngle;
                 });
             }
+
             chart.innerHTML = `<svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-        <defs><filter id="shadow_t"><feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="black"/></filter>${heroDefs}</defs>
-        <g>${heroSectors}</g><g>${heroLabels}</g><g>${roleSectors}</g><g>${roleLabels}</g>
-        <circle cx="160" cy="160" r="20" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
-        <text x="160" y="166" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="18" font-weight="bold">?</text></svg>`;
+            <defs><filter id="shadow_t"><feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="black"/></filter>${heroDefs}</defs>
+            <g>${heroSectors}</g>
+            <g>${heroLabels}</g>
+            <g>${roleSectors}</g>
+            <g>${roleLabels}</g>
+            <circle cx="160" cy="160" r="20" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+            <text x="160" y="166" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="18" font-weight="bold" pointer-events="none">?</text>
+            </svg>`;
+            bindTrendSectors(d);
         }
 
         document.querySelectorAll('.trend-btn').forEach(btn => {
@@ -1425,7 +1942,7 @@
             const col = ['rgba(255,255,255,.05)', '#16a34a55', '#16a34a99', '#22c55e', '#4ade80'];
             const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
             let weeks = [], cur = [];
-            activity.forEach((a, i) => { const d = new Date(a.date); if (i === 0) { for (let k = 0; k < d.getDay(); k++)cur.push(null); } cur.push(a); if (d.getDay() === 6) { weeks.push(cur); cur = []; } });
+            activity.forEach((a, i) => { const d = new Date(a.date); if (i === 0) { for (let k = 0; k < d.getDay(); k++) cur.push(null); } cur.push(a); if (d.getDay() === 6) { weeks.push(cur); cur = []; } });
             if (cur.length) { while (cur.length < 7) cur.push(null); weeks.push(cur); }
             const CELL = 13, GAP = 3, STEP = CELL + GAP;
             weeks.forEach(w => { const c = document.createElement('div'); c.className = 'heat-col'; w.forEach(day => { const cell = document.createElement('div'); cell.className = 'heat-cell'; if (day) { cell.style.background = col[lvl(day.count)]; cell.title = `${day.date}: ${day.count} матчей`; } c.appendChild(cell); }); grid.appendChild(c); });
@@ -1433,14 +1950,18 @@
             weeks.forEach((w, wi) => { const first = w.find(d => d !== null); if (!first) return; const m = new Date(first.date).getMonth(); if (!monthWeek.has(m)) monthWeek.set(m, wi); });
             [...monthWeek.entries()].forEach(([m, wi]) => { const x = wi * STEP; const tick = document.createElement('span'); tick.className = 'tick'; tick.style.left = x + 'px'; monthsEl.appendChild(tick); const sp = document.createElement('span'); sp.textContent = monthNames[m]; sp.style.left = x + 'px'; monthsEl.appendChild(sp); });
         }
+
         function drawDonut(w, l) {
             const c = document.getElementById('donut'), x = c.getContext('2d'), cx = 180, cy = 180, r = 140, sw = 36;
             const tot = w + l || 1; x.clearRect(0, 0, 360, 360);
             const seg = (s, f, col) => { x.beginPath(); x.arc(cx, cy, r, s, s + f * 2 * Math.PI); x.strokeStyle = col; x.lineWidth = sw; x.lineCap = 'round'; x.stroke(); };
             seg(-Math.PI / 2, w / tot, '#22c55e'); seg(-Math.PI / 2 + w / tot * 2 * Math.PI, l / tot, '#e94560');
-            x.fillStyle = '#fff'; x.font = 'bold 42px Segoe UI'; x.textAlign = 'center'; x.textBaseline = 'middle';
-            x.fillText(Math.round(w / tot * 100) + '%', cx, cy);
+            const wr = w / tot * 100;
+            x.fillStyle = wr >= 50 ? '#34d399' : '#ff4d6d';
+            x.font = 'bold 42px Segoe UI'; x.textAlign = 'center'; x.textBaseline = 'middle';
+            x.fillText(Math.round(wr) + '%', cx, cy);
         }
+
         function drawRadar(s) {
             const c = document.getElementById('radar'), x = c.getContext('2d'), cx = 230, cy = 230, R = 170;
             const axes = [
