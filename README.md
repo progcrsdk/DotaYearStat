@@ -76,7 +76,7 @@ https://steamcommunity.com/profiles/76561198265501234
                                     это и есть SteamID64
 ```
 
-> ⚠️ Поддерживаются ссылки вида steamcommunity.com/id/никнейм/ — они резолвятся через /api/v1/resolve (steamid.xyz).
+> ⚠️ Поддерживаются ссылки вида steamcommunity.com/id/никнейм/ — они резолвятся через /api/v1/resolve ([steamid.xyz](https://steamid.xyz)).
 
 ---
 
