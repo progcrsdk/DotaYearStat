@@ -1,6 +1,7 @@
 # 🎮 Dota 2 Wrapped
 
 **Интерактивная статистика игрока Dota 2 с визуализацией итогов года** — в стиле Spotify Wrapped, но для Dota.
+Статистика доступна по ссылке - https://dotayearstat.onrender.com/index.html
 
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/download/dotnet/8.0)
 [![C#](https://img.shields.io/badge/C%23-12-239120?style=flat-square&logo=csharp)](https://learn.microsoft.com/en-us/dotnet/csharp/)
@@ -68,7 +69,7 @@ https://steamcommunity.com/profiles/76561198265501234
                                     это и есть SteamID64
 ```
 
-> ⚠️ Ссылки вида `steamcommunity.com/id/никнейм/` **не поддерживаются** — нужен именно числовой ID из `/profiles/`.
+> ⚠️ С недавнего времени ссылки вида `steamcommunity.com/id/никнейм/` **поддерживаются**.
 
 ---
 
