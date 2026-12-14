@@ -39,6 +39,7 @@ app.MapGet("/api/v1/wrapped/{steamId}", async (string steamId, int? year, OpenDo
 {
     var y = year ?? DateTime.Now.Year;
     try { return Results.Ok(await svc.GetPlayerStatsAsync(steamId, y)); }
+    catch (PlayerPrivateException ex) { return Results.Json(new { error = ex.Message, isPrivate = true }, statusCode: 404); }
     catch (PlayerNotFoundException ex) { return Results.NotFound(new { error = ex.Message }); }
     catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
     catch (TaskCanceledException) { return Results.Problem(detail: "OpenDota не успел ответить. Попробуй ещё раз.", statusCode: 504); }

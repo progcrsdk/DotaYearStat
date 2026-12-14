@@ -20,6 +20,13 @@ public class OpenDotaService
     private static readonly Dictionary<int, string> LaneNames4 = new()
     { [1] = "Safe Lane", [2] = "Mid Lane", [3] = "Off Lane", [4] = "Support" };
 
+    private async Task<bool> HasAnyMatchesAsync(long accountId, int days)
+    {
+        var arr = await GetJson($"players/{accountId}/matches?date={days}&limit=1&significant=0");
+        if (!arr.HasValue || arr.Value.ValueKind != JsonValueKind.Array) return false;
+        return arr.Value.GetArrayLength() > 0;
+    }
+
     public OpenDotaService(HttpClient httpClient, ILogger<OpenDotaService> logger, HeroCacheService heroCache)
     {
         _httpClient = httpClient;
@@ -35,8 +42,10 @@ public class OpenDotaService
 
         var playerResp = await _httpClient.GetAsync($"players/{accountId}");
         if (playerResp.StatusCode == HttpStatusCode.NotFound)
-            throw new PlayerNotFoundException($"Игрок {steamId64} не найден в OpenDota.");
-        playerResp.EnsureSuccessStatusCode();
+            throw new PlayerPrivateException($"Профиль {steamId64} недоступен или скрыт.");
+        if (!playerResp.IsSuccessStatusCode)
+            playerResp.EnsureSuccessStatusCode();
+
         var info = await playerResp.Content.ReadFromJsonAsync<JsonElement>();
         if (info.TryGetProperty("profile", out var prof))
         {
@@ -68,7 +77,21 @@ public class OpenDotaService
             r.TotalMatches = r.Wins + r.Losses;
             if (r.TotalMatches > 0) r.Winrate = (double)r.Wins / r.TotalMatches * 100;
         }
-        if (r.TotalMatches == 0) return r;
+
+        if (r.TotalMatches == 0)
+        {
+            var noName = string.IsNullOrEmpty(r.PersonaName) || r.PersonaName == "Unknown";
+            var hasMatches = await HasAnyMatchesAsync(accountId, days);
+
+            // Нет ни имени, ни матчей → приватный/недоступный
+            if (noName && !hasMatches)
+                throw new PlayerPrivateException($"Профиль {steamId64} скрыт или недоступен.");
+
+            // Матчи есть, но /wl вернул 0/0 → тоже странно, считаем приватным
+            if (!hasMatches)
+                throw new PlayerPrivateException($"У профиля {steamId64} нет публичных матчей за {year} год.");
+
+        }
 
         r.LongestWin = lwTask.Result;
         r.LongestLoss = llTask.Result;

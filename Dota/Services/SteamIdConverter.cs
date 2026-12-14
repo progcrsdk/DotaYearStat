@@ -17,3 +17,8 @@ public class PlayerNotFoundException : Exception
 {
     public PlayerNotFoundException(string message) : base(message) { }
 }
+
+public class PlayerPrivateException : Exception
+{
+    public PlayerPrivateException(string message) : base(message) { }
+}
