@@ -456,16 +456,18 @@ public class OpenDotaService
             Add(Svg("<circle cx='12' cy='13' r='7'/><path d='M12 9v4l2.5 2'/><path d='M9 2h6M12 2v2'/><path d='M18.5 5.5l1.5-1.5'/>", "#f59e0b"),
                 "Марафонец", $"Самая долгая победа — {lw / 60} минут.", "#f59e0b");
 
+        // Тематическая: Aghanim's Scepter
         if (r.UniqueHeroes >= 15)
-            Add(Svg("<path d='M4 20a8 8 0 0 1 16 0'/><path d='M7 20a5 5 0 0 1 10 0'/><path d='M10 20a2 2 0 0 1 4 0'/><circle cx='12' cy='6' r='1.5'/>", "#a855f7"),
+            Add(Svg("<path d='M12 2l2.5 4.5L18 8l-4 4 1 6-3-2-3 2 1-6-4-4 3.5-1.5L12 2z'/><path d='M12 14v8'/><circle cx='12' cy='9' r='1'/>", "#a855f7"),
                 "Мастер на все руки", $"Освоено {r.UniqueHeroes} героев за год.", "#a855f7");
 
         if (r.TopHeroes.Count > 0 && r.TotalMatches > 0 && (double)r.TopHeroes[0].Games / r.TotalMatches >= 0.25)
             Add(Svg("<path d='M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 10h-15L3 8z'/><path d='M6 21h12'/><circle cx='12' cy='14' r='1'/>", "#eab308"),
                 "Верный одному", $"{r.TopHeroes[0].HeroName} — главный герой ({r.TopHeroes[0].Games} игр).", "#eab308");
 
+        // Тематическая: Ring of Health / золото
         if (r.AvgGpm >= 500)
-            Add(Svg("<path d='M9 4h6l-1 2c2.5 1.5 4 4 4 7 0 4-3 7-6 7s-6-3-6-7c0-3 1.5-5.5 4-7L9 4z'/><path d='M12 10v6'/><path d='M10 12.5h4M10 15h4'/>", "#10b981"),
+            Add(Svg("<circle cx='12' cy='12' r='8'/><path d='M9 10c1-1.5 2-2 3-2s2 .5 3 2'/><path d='M12 7v10'/><path d='M9 14h6'/>", "#10b981"),
                 "Магнат", $"{r.AvgGpm} золота/мин.", "#10b981");
 
         if (r.AvgTowerDamage >= 3000)
