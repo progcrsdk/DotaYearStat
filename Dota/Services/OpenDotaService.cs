@@ -436,18 +436,54 @@ public class OpenDotaService
         var list = new List<AchievementDto>();
         void Add(string ic, string t, string d, string c) =>
             list.Add(new AchievementDto { Icon = ic, Title = t, Description = d, Color = c });
-        if (r.AvgAssists >= 8) Add("🧠", "Душа команды", $"В среднем {r.AvgAssists} ассистов за игру.", "#38bdf8");
-        if (r.AvgKills >= 10) Add("⚔️", "Палач", $"{r.AvgKills} убийств в среднем.", "#ef4444");
-        if (r.AvgDeaths > 0 && r.AvgDeaths <= 5) Add("🛡️", "Скала", $"Всего {r.AvgDeaths} смертей за игру.", "#22c55e");
-        if (r.LongestWin is long lw && lw >= 2700) Add("🏃", "Марафонец", $"Самая долгая победа — {lw / 60} минут.", "#f59e0b");
-        if (r.UniqueHeroes >= 15) Add("🌈", "Мастер на все руки", $"Освоено {r.UniqueHeroes} героев за год.", "#a855f7");
+
+        static string Svg(string body, string color) =>
+            $"<svg viewBox=\"0 0 24 24\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"{color}\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\">{body}</svg>";
+
+        if (r.AvgAssists >= 8)
+            Add(Svg("<path d='M12 4a4 4 0 0 0-3.5 2.1A3.5 3.5 0 0 0 5 9.7a3.5 3.5 0 0 0 .8 5.9A3.5 3.5 0 0 0 9.5 20a3 3 0 0 0 2.5-1.3V4z'/><path d='M12 4a4 4 0 0 1 3.5 2.1A3.5 3.5 0 0 1 19 9.7a3.5 3.5 0 0 1-.8 5.9A3.5 3.5 0 0 1 14.5 20a3 3 0 0 1-2.5-1.3'/><path d='M9 9.5h.01M15 9.5h.01M9.5 13.5c.7.6 1.6.9 2.5.9s1.8-.3 2.5-.9'/>", "#38bdf8"),
+                "Душа команды", $"В среднем {r.AvgAssists} ассистов за игру.", "#38bdf8");
+
+        if (r.AvgKills >= 10)
+            Add(Svg("<path d='M3 3l7 7M21 3l-7 7'/><path d='M14 14l7 7M10 14l-7 7'/><path d='M5 19l-2 2M19 19l2 2'/><path d='M12 12l2 2M12 12l-2 2'/>", "#ef4444"),
+                "Палач", $"{r.AvgKills} убийств в среднем.", "#ef4444");
+
+        if (r.AvgDeaths > 0 && r.AvgDeaths <= 5)
+            Add(Svg("<path d='M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z'/><path d='M9 12l2.2 2.2L15 10.5'/>", "#22c55e"),
+                "Скала", $"Всего {r.AvgDeaths} смертей за игру.", "#22c55e");
+
+        if (r.LongestWin is long lw && lw >= 2700)
+            Add(Svg("<circle cx='12' cy='13' r='7'/><path d='M12 9v4l2.5 2'/><path d='M9 2h6M12 2v2'/><path d='M18.5 5.5l1.5-1.5'/>", "#f59e0b"),
+                "Марафонец", $"Самая долгая победа — {lw / 60} минут.", "#f59e0b");
+
+        if (r.UniqueHeroes >= 15)
+            Add(Svg("<path d='M4 20a8 8 0 0 1 16 0'/><path d='M7 20a5 5 0 0 1 10 0'/><path d='M10 20a2 2 0 0 1 4 0'/><circle cx='12' cy='6' r='1.5'/>", "#a855f7"),
+                "Мастер на все руки", $"Освоено {r.UniqueHeroes} героев за год.", "#a855f7");
+
         if (r.TopHeroes.Count > 0 && r.TotalMatches > 0 && (double)r.TopHeroes[0].Games / r.TotalMatches >= 0.25)
-            Add("👑", "Верный одному", $"{r.TopHeroes[0].HeroName} — главный герой ({r.TopHeroes[0].Games} игр).", "#eab308");
-        if (r.AvgGpm >= 500) Add("💰", "Магнат", $"{r.AvgGpm} золота/мин.", "#10b981");
-        if (r.AvgTowerDamage >= 3000) Add("🏰", "Осадный мастер", $"{r.AvgTowerDamage:N0} урона по башням за игру.", "#f97316");
-        if (r.Winrate >= 60) Add("🔥", "Победная волна", $"Винрейт {r.Winrate:F1}%.", "#ec4899");
-        if (r.TotalMatches >= 300) Add("🎯", "Затворник", $"{r.TotalMatches} матчей за год.", "#6366f1");
-        if (list.Count == 0) Add("🌱", "Начинающий герой", "Хорошее начало года!", "#94a3b8");
+            Add(Svg("<path d='M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 10h-15L3 8z'/><path d='M6 21h12'/><circle cx='12' cy='14' r='1'/>", "#eab308"),
+                "Верный одному", $"{r.TopHeroes[0].HeroName} — главный герой ({r.TopHeroes[0].Games} игр).", "#eab308");
+
+        if (r.AvgGpm >= 500)
+            Add(Svg("<path d='M9 4h6l-1 2c2.5 1.5 4 4 4 7 0 4-3 7-6 7s-6-3-6-7c0-3 1.5-5.5 4-7L9 4z'/><path d='M12 10v6'/><path d='M10 12.5h4M10 15h4'/>", "#10b981"),
+                "Магнат", $"{r.AvgGpm} золота/мин.", "#10b981");
+
+        if (r.AvgTowerDamage >= 3000)
+            Add(Svg("<path d='M5 21V9l-2-2V4h4v2h2V4h2v2h2V4h4v3l-2 2v12'/><path d='M9 21v-5h6v5'/><path d='M5 14h14'/>", "#f97316"),
+                "Осадный мастер", $"{r.AvgTowerDamage:N0} урона по башням за игру.", "#f97316");
+
+        if (r.Winrate >= 60)
+            Add(Svg("<path d='M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3 1-6 1-9z'/><path d='M12 22a3 3 0 0 1-3-3c0-1.5 1.5-2.5 3-4 1.5 1.5 3 2.5 3 4a3 3 0 0 1-3 3z'/>", "#ec4899"),
+                "Победная волна", $"Винрейт {r.Winrate:F1}%.", "#ec4899");
+
+        if (r.TotalMatches >= 300)
+            Add(Svg("<circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1.5'/><path d='M12 2v3M12 19v3M2 12h3M19 12h3'/>", "#6366f1"),
+                "Затворник", $"{r.TotalMatches} матчей за год.", "#6366f1");
+
+        if (list.Count == 0)
+            Add(Svg("<path d='M12 22V10'/><path d='M12 10c0-3 2-5 5-5 0 3-2 5-5 5z'/><path d='M12 14c0-2-2-4-5-4 0 2 2 4 5 4z'/>", "#94a3b8"),
+                "Начинающий герой", "Хорошее начало года!", "#94a3b8");
+
         return list;
     }
 
