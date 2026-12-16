@@ -281,7 +281,8 @@
         .ph-name-row {
             display: flex;
             align-items: center;
-            gap: 12px
+            gap: 12px;
+            flex-wrap: wrap
         }
 
             .ph-name-row h2 {
@@ -372,6 +373,27 @@
             font-weight: 800;
             letter-spacing: .5px
         }
+
+        .wrapped-open-btn {
+            padding: 10px 16px;
+            font-size: 13px;
+            border-radius: 12px;
+            background: rgba(255,255,255,.05);
+            border: 1px solid var(--line);
+            color: var(--txt);
+            cursor: pointer;
+            font-weight: 700;
+            transition: .15s;
+            transform: none;
+            box-shadow: none
+        }
+
+            .wrapped-open-btn:hover {
+                background: rgba(255,255,255,.09);
+                border-color: rgba(255,255,255,.25);
+                transform: none;
+                box-shadow: none
+            }
 
         .grid {
             display: grid;
@@ -908,6 +930,75 @@
             margin-bottom: 16px
         }
 
+        .role-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px
+        }
+
+            .role-row .rname {
+                width: 130px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-weight: 700
+            }
+
+            .role-row .bar {
+                flex: 1;
+                margin: 0
+            }
+
+                .role-row .bar > i {
+                    background: linear-gradient(90deg,var(--accent),var(--accent2))
+                }
+
+            .role-row .pct {
+                width: auto;
+                min-width: 170px;
+                text-align: right;
+                font-weight: 700;
+                font-size: 12px;
+                color: var(--mut);
+                display: inline-flex;
+                align-items: center;
+                justify-content: flex-end;
+                gap: 6px;
+                white-space: nowrap
+            }
+
+        .role-share {
+            color: #c4a7ff;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums
+        }
+
+        .role-pct-sep {
+            color: rgba(255,255,255,.25)
+        }
+
+        .role-wr {
+            font-weight: 800;
+            font-variant-numeric: tabular-nums
+        }
+
+            .role-wr.good {
+                color: var(--good)
+            }
+
+            .role-wr.bad {
+                color: var(--bad)
+            }
+
+        .role-pct-cap {
+            font-size: 10px;
+            letter-spacing: .4px;
+            text-transform: uppercase;
+            opacity: .55;
+            font-weight: 700
+        }
+
         .roles-legend {
             display: flex;
             flex-wrap: wrap;
@@ -945,84 +1036,6 @@
                 color: rgba(238,241,248,.4);
                 font-weight: 500;
                 white-space: normal
-            }
-
-        /* В строке роли: доля — акцентом, WR — зелёный/красный + подписи */
-        .role-row .pct {
-            width: auto;
-            min-width: 170px;
-            text-align: right;
-            font-weight: 700;
-            font-size: 12px;
-            color: var(--mut);
-            display: inline-flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 6px;
-            white-space: nowrap
-        }
-
-        .role-share {
-            color: #c4a7ff;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums
-        }
-
-        .role-pct-sep {
-            color: rgba(255,255,255,.25)
-        }
-
-        .role-wr {
-            font-weight: 800;
-            font-variant-numeric: tabular-nums
-        }
-
-            .role-wr.good {
-                color: var(--good)
-            }
-
-            .role-wr.bad {
-                color: var(--bad)
-            }
-
-        .role-pct-cap {
-            font-size: 10px;
-            letter-spacing: .4px;
-            text-transform: uppercase;
-            opacity: .55;
-            font-weight: 700
-        }
-
-        .role-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 14px
-        }
-
-            .role-row .rname {
-                width: 130px;
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                font-weight: 700
-            }
-
-            .role-row .bar {
-                flex: 1;
-                margin: 0
-            }
-
-                .role-row .bar > i {
-                    background: linear-gradient(90deg,var(--accent),var(--accent2))
-                }
-
-            .role-row .pct {
-                width: 120px;
-                text-align: right;
-                font-weight: 700;
-                font-size: 12px;
-                color: var(--mut)
             }
 
         .lane-heroes {
@@ -1379,7 +1392,6 @@
                         color: var(--bad)
                     }
 
-        /* ===== Компактный список матчей в стиле STRATZ ===== */
         .match-filters {
             display: flex;
             flex-wrap: wrap;
@@ -1461,7 +1473,6 @@
                 background: var(--bad)
             }
 
-        /* квадрат 32×32 как в STRATZ */
         .match-hero-box {
             position: relative;
             width: 32px;
@@ -1619,7 +1630,6 @@
                 box-shadow: none
             }
 
-        /* ===== Оверлей приватного профиля ===== */
         .private-overlay {
             position: fixed;
             inset: 0;
@@ -1652,7 +1662,6 @@
             pointer-events: auto
         }
 
-        /* Аккуратный крестик в правом верхнем углу карточки */
         .private-close {
             position: absolute;
             top: 8px;
@@ -1722,6 +1731,244 @@
             line-height: 1.4;
             color: rgba(238,241,248,.4)
         }
+
+        .wrapped-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(7,10,19,.78);
+            backdrop-filter: blur(16px) saturate(.85);
+            -webkit-backdrop-filter: blur(16px) saturate(.85);
+            pointer-events: none
+        }
+
+            .wrapped-overlay.show {
+                display: flex;
+                pointer-events: auto
+            }
+
+        .wrapped-card {
+            position: relative;
+            width: min(720px, 100%);
+            max-height: min(88vh, 760px);
+            display: flex;
+            flex-direction: column;
+            background: rgba(18,21,30,.97);
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: 22px;
+            box-shadow: 0 40px 100px rgba(0,0,0,.65);
+            overflow: hidden
+        }
+
+        .wrapped-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px 10px;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .wrapped-step-info {
+            display: flex;
+            align-items: baseline;
+            gap: 10px
+        }
+
+        .wrapped-step-num {
+            font-size: 11px;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--mut);
+            font-weight: 700
+        }
+
+        .wrapped-step-title {
+            font-size: 16px;
+            font-weight: 800
+        }
+
+        .wrapped-close {
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--mut);
+            cursor: pointer;
+            transition: .15s;
+            transform: none;
+            box-shadow: none
+        }
+
+            .wrapped-close:hover {
+                background: rgba(255,255,255,.08);
+                color: #fff;
+                border-color: rgba(255,255,255,.12);
+                transform: none;
+                box-shadow: none
+            }
+
+        .wrapped-progress {
+            height: 3px;
+            background: rgba(255,255,255,.06)
+        }
+
+        .wrapped-progress-bar {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            transition: width .35s ease
+        }
+
+        .wrapped-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 26px 24px 22px;
+            animation: rise .35s ease both
+        }
+
+        .wrapped-caption {
+            margin-top: 18px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(255,255,255,.035);
+            border: 1px solid var(--line);
+            font-size: 13px;
+            line-height: 1.45;
+            color: var(--mut);
+            text-align: center
+        }
+
+            .wrapped-caption b {
+                color: var(--txt);
+                font-weight: 800
+            }
+
+        .wrapped-foot {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 14px 20px 18px;
+            border-top: 1px solid var(--line)
+        }
+
+        .wrapped-nav {
+            padding: 10px 18px;
+            border-radius: 12px;
+            background: rgba(255,255,255,.05);
+            border: 1px solid var(--line);
+            color: var(--txt);
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: .15s;
+            transform: none;
+            box-shadow: none
+        }
+
+            .wrapped-nav:hover {
+                background: rgba(255,255,255,.1);
+                transform: none;
+                box-shadow: none
+            }
+
+            .wrapped-nav:disabled {
+                opacity: .35;
+                cursor: default
+            }
+
+        .wrapped-nav-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border: none;
+            color: #fff
+        }
+
+        .wrapped-share-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 18px
+        }
+
+        .wrapped-share-btn {
+            padding: 10px 16px;
+            border-radius: 12px;
+            background: rgba(255,255,255,.05);
+            border: 1px solid var(--line);
+            color: var(--txt);
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: .15s;
+            transform: none;
+            box-shadow: none
+        }
+
+            .wrapped-share-btn:hover {
+                background: rgba(255,255,255,.1);
+                border-color: rgba(255,255,255,.25);
+                transform: none;
+                box-shadow: none
+            }
+
+            .wrapped-share-btn.primary {
+                background: linear-gradient(135deg, var(--accent), var(--accent2));
+                border: none;
+                color: #fff
+            }
+
+        .wrapped-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2200;
+            padding: 10px 16px;
+            border-radius: 12px;
+            background: rgba(18,21,30,.96);
+            border: 1px solid var(--line);
+            color: var(--txt);
+            font-size: 13px;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .2s
+        }
+
+            .wrapped-toast.show {
+                opacity: 1
+            }
+
+        .wrapped-rank-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px 6px 8px;
+            border-radius: 999px;
+            background: rgba(255,255,255,.05);
+            border: 1px solid var(--line);
+            font-size: 12px;
+            color: var(--mut)
+        }
+
+            .wrapped-rank-badge svg {
+                width: 34px;
+                height: 34px;
+                flex-shrink: 0
+            }
+
+            .wrapped-rank-badge b {
+                color: var(--txt);
+                font-weight: 800
+            }
 
         footer {
             text-align: center;
@@ -1830,6 +2077,14 @@
             .match-ago {
                 font-size: 10px
             }
+
+            .wrapped-card {
+                max-height: 92vh
+            }
+
+            .wrapped-body {
+                padding: 18px 16px 16px
+            }
         }
     </style>
 </head>
@@ -1866,6 +2121,7 @@
                         <a class="ph-steam" id="steamLink" href="#" target="_blank" rel="noopener noreferrer" title="Профиль Steam">
                             <svg viewBox="0 0 110 110"><path d="M55,0C25.881,0,2.062,22.634,0.14,51.267l28.525,11.507C31.172,61.029,34.214,60,37.5,60 c0.706,0,1.396,0.063,2.076,0.155l13.426-19.691C53.021,29.159,62.19,20,73.5,20C84.822,20,94,29.178,94,40.5S84.822,61,73.5,61 c-0.01,0-0.021-0.001-0.031-0.001L52.944,74.385C52.97,74.754,53,75.124,53,75.5C53,84.061,46.061,91,37.5,91 c-7.565,0-13.855-5.422-15.218-12.591L2.118,70.107C8.685,93.134,29.866,110,55,110c30.376,0,55-24.624,55-55 C110,24.625,85.376,0,55,0z M37.5,84c-0.915,0-1.795-0.148-2.621-0.416l-0.004,0.01l-0.252-0.104 c-0.243-0.087-0.48-0.185-0.712-0.293l-6.805-2.801C28.945,84.295,32.902,87,37.5,87C43.851,87,49,81.852,49,75.5 S43.851,64,37.5,64c-1.406,0-2.747,0.265-3.993,0.727l7.2,2.904c0.05,0.021,0.1,0.039,0.149,0.061l0.56,0.226l-0.015,0.037 C44.131,69.368,46,72.213,46,75.5C46,80.194,42.194,84,37.5,84z M88,40.5C88,32.492,81.508,26,73.5,26S59,32.492,59,40.5 S65.492,55,73.5,55S88,48.508,88,40.5z M63,40.5C63,34.701,67.701,30,73.5,30S84,34.701,84,40.5S79.299,51,73.5,51 S63,46.299,63,40.5z"></path></svg>
                         </a>
+                        <button class="wrapped-open-btn" id="wrappedOpenBtn" type="button" style="display:none">Открыть итоги года</button>
                     </div>
                     <div class="ph-stats">
                         <div class="ph-stat"><span class="ph-lbl">WINS</span><span class="ph-val win" id="phWins">0</span></div>
@@ -2014,11 +2270,7 @@
         </div>
 
         <div class="panel" id="rolesPanel">
-            <div class="panel-header">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#ff4d6d" stroke-width="2" stroke-linecap="round">
-                    <path d="M18 20V10M12 20V4M6 20v-6"></path>
-                </svg>    
-                <h3>Распределение по ролям</h3></div>
+            <div class="panel-header"><svg viewBox="0 0 24 24" fill="none" stroke="#ff4d6d" stroke-width="2" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6" /></svg><h3>Распределение по ролям</h3></div>
             <div class="roles-legend">
                 <span><i class="rl-dot rl-dot-share"></i>Доля матчей на роли</span>
                 <span><i class="rl-dot rl-dot-wr"></i>Винрейт на роли (WR)</span>
@@ -2036,7 +2288,6 @@
         </footer>
     </div>
 
-    <!-- Оверлей приватного профиля -->
     <div class="private-overlay" id="privateOverlay" aria-hidden="true">
         <div class="private-card">
             <button class="private-close" id="privateClose" type="button" aria-label="Закрыть" title="Закрыть">
@@ -2051,13 +2302,40 @@
             </div>
             <div class="private-title">Это приватный профиль</div>
             <div class="private-desc">
-                Профиль скрыт или данные недоступны.
+                Профиль скрыт или данные недоступны.<br>
+                Чтобы запросить <b>Private Access</b>, войдите в Steam и откройте профиль.
             </div>
             <div class="private-note">
                 Фон используется для демонстрации. Это не данные <span id="privateNick">игрока</span>.
             </div>
         </div>
     </div>
+
+    <div class="wrapped-overlay" id="wrappedOverlay" aria-hidden="true">
+        <div class="wrapped-card">
+            <div class="wrapped-head">
+                <div class="wrapped-step-info">
+                    <span class="wrapped-step-num" id="wrappedStepNum">1 / 8</span>
+                    <span class="wrapped-step-title" id="wrappedStepTitle">Профиль</span>
+                </div>
+                <button class="wrapped-close" id="wrappedClose" type="button" aria-label="Закрыть" title="Закрыть">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                        <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                </button>
+            </div>
+            <div class="wrapped-progress">
+                <div class="wrapped-progress-bar" id="wrappedProgressBar"></div>
+            </div>
+            <div class="wrapped-body" id="wrappedBody"></div>
+            <div class="wrapped-foot">
+                <button class="wrapped-nav" id="wrappedPrev" type="button">← Назад</button>
+                <button class="wrapped-nav wrapped-nav-primary" id="wrappedNext" type="button">Далее →</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="wrapped-toast" id="wrappedToast"></div>
 
     <div class="hero-tooltip" id="heroTooltip"></div>
 
@@ -2123,7 +2401,6 @@
             return null;
         }
 
-        /* ===== Оверлей приватного профиля ===== */
         function showPrivateOverlay(nick) {
             const overlay = document.getElementById('privateOverlay');
             const nickEl = document.getElementById('privateNick');
@@ -2145,6 +2422,7 @@
             const err = document.getElementById('error'), load = document.getElementById('loading');
             err.style.display = 'none';
             hidePrivateOverlay();
+            closeWrapped();
             document.getElementById('phAnon')?.style.setProperty('display', 'none');
             document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
             load.style.display = 'block';
@@ -2223,6 +2501,7 @@
 
             document.getElementById('uniqHeroes').textContent = s.uniqueHeroes || 0;
             document.getElementById('results').style.display = 'block';
+            document.getElementById('wrappedOpenBtn').style.display = 'inline-block';
             document.getElementById('achGrid').innerHTML = (s.achievements || []).map(a => `
                     <div class="ach" style="--c:${a.color}"><div class="ic">${a.icon}</div>
                     <div class="t">${a.title}</div><div class="d">${a.description}</div></div>`).join('');
@@ -2245,22 +2524,22 @@
             document.getElementById('roleBars').innerHTML = (s.roleShares || []).map(r => {
                 const wrCls = r.winrate >= 50 ? 'good' : 'bad';
                 return `
-    <div class="role-block">
-      <div class="role-row">
-        <div class="rname">${getRoleIcon(r.role)} ${r.role}</div>
-        <div class="bar"><i style="width:${r.share}%"></i></div>
-        <div class="pct">
-          <span class="role-share" title="Доля матчей на этой роли">${r.share}%</span>
-          <span class="role-pct-cap">доля</span>
-          <span class="role-pct-sep">·</span>
-          <span class="role-wr ${wrCls}" title="Винрейт на этой роли">${r.winrate}%</span>
-          <span class="role-pct-cap">WR</span>
-        </div>
-      </div>
-      <div class="lane-heroes">
-        ${(r.heroes || []).map(h => `<img src="${h.icon}" alt="${h.name}" title="${h.name} · ${h.games} игр" loading="lazy" onerror="this.remove()">`).join('')}
-      </div>
-    </div>`;
+                    <div class="role-block">
+                      <div class="role-row">
+                        <div class="rname">${getRoleIcon(r.role)} ${r.role}</div>
+                        <div class="bar"><i style="width:${r.share}%"></i></div>
+                        <div class="pct">
+                          <span class="role-share" title="Доля матчей на этой роли">${r.share}%</span>
+                          <span class="role-pct-cap">доля</span>
+                          <span class="role-pct-sep">·</span>
+                          <span class="role-wr ${wrCls}" title="Винрейт на этой роли">${r.winrate}%</span>
+                          <span class="role-pct-cap">WR</span>
+                        </div>
+                      </div>
+                      <div class="lane-heroes">
+                        ${(r.heroes || []).map(h => `<img src="${h.icon}" alt="${h.name}" title="${h.name} · ${h.games} игр" loading="lazy" onerror="this.remove()">`).join('')}
+                      </div>
+                    </div>`;
             }).join('') || '<div class="hint">Нет данных</div>';
             document.getElementById('rolesPanel').style.display = 'block';
         }
@@ -2423,8 +2702,6 @@
             }
         }
 
-        /* ===== Компактный список матчей как в STRATZ ===== */
-
         function formatDuration(sec) {
             if (!sec) return '—';
             const m = Math.floor(sec / 60);
@@ -2538,7 +2815,6 @@
             return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
 
-        /* ===== Тултип секторов ===== */
         const heroTooltip = document.getElementById('heroTooltip');
 
         function showSectorTooltip(e, title, wins, losses) {
@@ -2693,8 +2969,13 @@
             x.fillText(Math.round(wr) + '%', cx, cy);
         }
 
+        let radarMeta = null;
+
         function drawRadar(s) {
-            const c = document.getElementById('radar'), x = c.getContext('2d'), cx = 230, cy = 230, R = 170;
+            const c = document.getElementById('radar');
+            const x = c.getContext('2d');
+            const cx = 230, cy = 230, R = 170;
+
             const axes = [
                 { t: 'Farm', v: Math.min(1, (s.avgGpm / 600 * 0.6 + s.avgLastHits / 400 * 0.4)) },
                 { t: 'Combat', v: Math.min(1, (s.avgKills + s.avgAssists) / 30) },
@@ -2702,34 +2983,570 @@
                 { t: 'Survive', v: Math.max(0, 1 - s.avgDeaths / 12) },
                 { t: 'Push', v: Math.min(1, s.avgTowerDamage / 10000) }
             ];
-            const N = axes.length; x.clearRect(0, 0, 460, 460);
-            for (let ring = 1; ring <= 4; ring++) { x.beginPath(); for (let i = 0; i <= N; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / N, rr = R * ring / 4; const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr; i ? x.lineTo(px, py) : x.moveTo(px, py); } x.strokeStyle = 'rgba(255,255,255,.15)'; x.lineWidth = 1; x.stroke(); }
-            axes.forEach((ax, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); x.strokeStyle = 'rgba(255,255,255,.2)'; x.stroke(); x.fillStyle = '#cfd6e6'; x.font = 'bold 15px Segoe UI'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ax.t, cx + Math.cos(a) * (R + 28), cy + Math.sin(a) * (R + 28)); });
-            x.beginPath(); axes.forEach((ax, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N, rr = R * ax.v; const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr; i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.closePath();
-            const g = x.createLinearGradient(0, 0, 460, 460); g.addColorStop(0, 'rgba(233,69,96,.6)'); g.addColorStop(1, 'rgba(124,58,237,.6)');
-            x.fillStyle = g; x.fill(); x.strokeStyle = '#e94560'; x.lineWidth = 2.5; x.stroke();
-            axes.forEach((ax, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N, rr = R * ax.v; x.beginPath(); x.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 6, 0, 7); x.fillStyle = '#fff'; x.fill(); x.strokeStyle = '#e94560'; x.lineWidth = 2; x.stroke(); });
+
+            const N = axes.length;
+            x.clearRect(0, 0, 460, 460);
+
+            for (let ring = 1; ring <= 4; ring++) {
+                x.beginPath();
+                for (let i = 0; i <= N; i++) {
+                    const a = -Math.PI / 2 + i * 2 * Math.PI / N;
+                    const rr = R * ring / 4;
+                    const px = cx + Math.cos(a) * rr;
+                    const py = cy + Math.sin(a) * rr;
+                    i ? x.lineTo(px, py) : x.moveTo(px, py);
+                }
+                x.strokeStyle = 'rgba(255,255,255,.15)';
+                x.lineWidth = 1;
+                x.stroke();
+            }
+
+            axes.forEach((ax, i) => {
+                const a = -Math.PI / 2 + i * 2 * Math.PI / N;
+                x.beginPath();
+                x.moveTo(cx, cy);
+                x.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+                x.strokeStyle = 'rgba(255,255,255,.2)';
+                x.stroke();
+                x.fillStyle = '#cfd6e6';
+                x.font = 'bold 15px Segoe UI';
+                x.textAlign = 'center';
+                x.textBaseline = 'middle';
+                x.fillText(ax.t, cx + Math.cos(a) * (R + 28), cy + Math.sin(a) * (R + 28));
+            });
+
+            x.beginPath();
+            axes.forEach((ax, i) => {
+                const a = -Math.PI / 2 + i * 2 * Math.PI / N;
+                const rr = R * ax.v;
+                const px = cx + Math.cos(a) * rr;
+                const py = cy + Math.sin(a) * rr;
+                i ? x.lineTo(px, py) : x.moveTo(px, py);
+            });
+            x.closePath();
+            const g = x.createLinearGradient(0, 0, 460, 460);
+            g.addColorStop(0, 'rgba(233,69,96,.6)');
+            g.addColorStop(1, 'rgba(124,58,237,.6)');
+            x.fillStyle = g;
+            x.fill();
+            x.strokeStyle = '#e94560';
+            x.lineWidth = 2.5;
+            x.stroke();
+
+            axes.forEach((ax, i) => {
+                const a = -Math.PI / 2 + i * 2 * Math.PI / N;
+                const rr = R * ax.v;
+                x.beginPath();
+                x.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 6, 0, 7);
+                x.fillStyle = '#fff';
+                x.fill();
+                x.strokeStyle = '#e94560';
+                x.lineWidth = 2;
+                x.stroke();
+            });
+
+            radarMeta = {
+                cx, cy, R, N,
+                axes: axes.map((ax, i) => {
+                    const a = -Math.PI / 2 + i * 2 * Math.PI / N;
+                    return {
+                        label: ax.t,
+                        value: ax.v,
+                        px: cx + Math.cos(a) * R * ax.v,
+                        py: cy + Math.sin(a) * R * ax.v
+                    };
+                })
+            };
         }
 
-        /* ===== Привязка управления оверлеем ===== */
+        (function bindRadarHover() {
+            const canvas = document.getElementById('radar');
+            if (!canvas) return;
+
+            function getPointer(e) {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                return {
+                    x: (e.clientX - rect.left) * scaleX,
+                    y: (e.clientY - rect.top) * scaleY
+                };
+            }
+
+            function showTipFor(vertex) {
+                const val = (vertex.value * 10).toFixed(1);
+                heroTooltip.textContent = val;
+                heroTooltip.classList.add('show');
+            }
+
+            canvas.addEventListener('mousemove', (e) => {
+                if (!radarMeta) return;
+                const { x, y } = getPointer(e);
+
+                let nearest = null;
+                let bestDist = 18;
+                for (const v of radarMeta.axes) {
+                    const dx = x - v.px;
+                    const dy = y - v.py;
+                    const d = Math.hypot(dx, dy);
+                    if (d < bestDist) {
+                        bestDist = d;
+                        nearest = v;
+                    }
+                }
+
+                if (nearest) {
+                    canvas.style.cursor = 'pointer';
+                    showTipFor(nearest);
+                    moveSectorTooltip(e);
+                } else {
+                    canvas.style.cursor = 'default';
+                    heroTooltip.classList.remove('show');
+                }
+            });
+
+            canvas.addEventListener('mouseleave', () => {
+                canvas.style.cursor = 'default';
+                heroTooltip.classList.remove('show');
+            });
+        })();
+
+        /* ===== Приватный оверлей ===== */
         (function bindPrivateOverlay() {
             const overlay = document.getElementById('privateOverlay');
             const closeBtn = document.getElementById('privateClose');
             if (!overlay) return;
-
-            closeBtn?.addEventListener('click', (e) => {
-                e.stopPropagation();
-                hidePrivateOverlay();
-            });
-
-            overlay.addEventListener('click', (e) => {
-                if (e.target === overlay) hidePrivateOverlay();
-            });
-
+            closeBtn?.addEventListener('click', (e) => { e.stopPropagation(); hidePrivateOverlay(); });
+            overlay.addEventListener('click', (e) => { if (e.target === overlay) hidePrivateOverlay(); });
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape' && overlay.classList.contains('show')) hidePrivateOverlay();
             });
         })();
+
+        /* ===== Wrapped popup ===== */
+        let wrappedIndex = 0;
+
+        function wrappedToast(text) {
+            const el = document.getElementById('wrappedToast');
+            el.textContent = text;
+            el.classList.add('show');
+            clearTimeout(wrappedToast._t);
+            wrappedToast._t = setTimeout(() => el.classList.remove('show'), 1800);
+        }
+
+        function rankBadgeHtml(s) {
+            if (!s || !s.rankIndex || s.rankIndex <= 0) return `<span class="wrapped-rank-badge"><b>Unranked</b></span>`;
+            const starsLayer = (!s.isImmortal && s.rankStars >= 1 && s.rankStars <= 5)
+                ? `<image href="/api/v1/rank-star/${s.rankStars}" width="256" height="256"/>` : '';
+            const svg = `<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><image href="/api/v1/rank-image/${s.rankIndex}" width="256" height="256"/>${starsLayer}</svg>`;
+            return `<span class="wrapped-rank-badge">${svg}<b>${escapeHtml(s.rankName || '')}</b></span>`;
+        }
+
+        function wrappedSteps() {
+            return [
+                { title: 'Профиль', render: renderWrappedProfile },
+                { title: 'Главное', render: renderWrappedWinrate },
+                { title: 'Герой года', render: renderWrappedHero },
+                { title: 'Тренды', render: renderWrappedTrends },
+                { title: 'Матчи', render: renderWrappedMatches },
+                { title: 'Роли', render: renderWrappedRoles },
+                { title: 'Достижения', render: renderWrappedAchievements },
+                { title: 'Финал', render: renderWrappedFinal }
+            ];
+        }
+
+        function openWrapped() {
+            if (!currentStats) return;
+            wrappedIndex = 0;
+            renderWrappedStep();
+            const overlay = document.getElementById('wrappedOverlay');
+            overlay.classList.add('show');
+            overlay.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeWrapped() {
+            const overlay = document.getElementById('wrappedOverlay');
+            overlay.classList.remove('show');
+            overlay.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        function renderWrappedStep() {
+            const steps = wrappedSteps();
+            const step = steps[wrappedIndex];
+            document.getElementById('wrappedStepNum').textContent = `${wrappedIndex + 1} / ${steps.length}`;
+            document.getElementById('wrappedStepTitle').textContent = step.title;
+            document.getElementById('wrappedProgressBar').style.width = `${(wrappedIndex + 1) / steps.length * 100}%`;
+            document.getElementById('wrappedBody').innerHTML = step.render(currentStats);
+            document.getElementById('wrappedPrev').disabled = wrappedIndex === 0;
+            document.getElementById('wrappedNext').textContent = wrappedIndex === steps.length - 1 ? 'Открыть полный отчёт' : 'Далее →';
+        }
+
+        document.getElementById('wrappedNext').addEventListener('click', () => {
+            const steps = wrappedSteps();
+            if (wrappedIndex === steps.length - 1) {
+                closeWrapped();
+                return;
+            }
+            wrappedIndex++;
+            renderWrappedStep();
+        });
+
+        document.getElementById('wrappedPrev').addEventListener('click', () => {
+            if (wrappedIndex > 0) { wrappedIndex--; renderWrappedStep(); }
+        });
+
+        document.getElementById('wrappedClose').addEventListener('click', closeWrapped);
+        document.getElementById('wrappedOverlay').addEventListener('click', e => {
+            if (e.target === e.currentTarget) closeWrapped();
+        });
+
+        document.addEventListener('keydown', e => {
+            const overlay = document.getElementById('wrappedOverlay');
+            if (!overlay.classList.contains('show')) return;
+            if (e.key === 'Escape') closeWrapped();
+            if (e.key === 'ArrowRight') document.getElementById('wrappedNext').click();
+            if (e.key === 'ArrowLeft') document.getElementById('wrappedPrev').click();
+        });
+
+        document.getElementById('wrappedOpenBtn').addEventListener('click', openWrapped);
+
+        function renderWrappedProfile(s) {
+            const anon = !s.personaName || s.personaName === 'Unknown';
+            return `
+                  <div style="text-align:center">
+                    <img src="${s.avatarUrl || 'https://via.placeholder.com/120'}" alt="" style="width:120px;height:120px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px var(--accent),0 10px 36px rgba(255,77,109,.35)">
+                    <div style="font-size:26px;font-weight:900;margin-top:14px">
+                      ${anon ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" style="margin-right:6px"><path d="M12 24C5.373 24 0 18.627 0 12S5.373 0 12 0s12 5.373 12 12-5.373 12-12 12zm.017-16.5c-11.065 0-8.94 9-3.962 9 .998 0 1.937-.485 2.536-1.31l.643-.885a.96.96 0 0 1 1.566 0l.643.886a3.136 3.136 0 0 0 2.535 1.309c4.747 0 7.266-9-3.961-9zM8.6 13.227c-1.026 0-1.694-.601-2.002-.962a.408.408 0 0 1 0-.53c.308-.361.975-.962 2.002-.962 1.027 0 1.694.601 2.002.962.13.153.13.377 0 .53-.308.361-.976.962-2.002.962zm6.8 0c-1.027 0-1.694-.601-2.002-.962a.408.408 0 0 1 0-.53c.308-.361.975-.962 2.002-.962 1.027 0 1.694.601 2.002.962.13.153.13.377 0 .53-.308.361-.976.962-2.002.962z"/></svg>' : ''}
+                      ${escapeHtml(s.personaName || 'Unknown')}
+                    </div>
+                    <div style="color:var(--mut);margin-top:4px">Итоги ${s.year}</div>
+                    <div style="margin-top:18px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;align-items:center">
+                      ${rankBadgeHtml(s)}
+                      <span class="wr-chip"><b>${s.totalMatches || 0}</b> матчей</span>
+                      <span class="wr-chip"><b>${(s.winrate || 0).toFixed(2)}%</b> WR</span>
+                    </div>
+                    <div class="wrapped-caption">
+                      <b>Твой год в Dota 2</b> — это не просто цифры, а история твоих побед, поражений и эпичных файтов.
+                    </div>
+                  </div>`;
+        }
+
+        function renderWrappedWinrate(s) {
+            const wr = s.winrate || 0;
+            const wrCls = wr >= 50 ? 'var(--good)' : 'var(--bad)';
+            const verdict = wr >= 60 ? 'Ты разносишь пабы и собираешь награды.' :
+                wr >= 53 ? 'Твой винрейт выше среднего — отличный сезон!' :
+                    wr >= 50 ? 'Ты стабильно держишь планку и играешь в плюс.' :
+                        wr >= 45 ? 'Чуть-чуть не хватило до плюсового винрейта, но потенциал огромен.' :
+                            'Год был непростым, но каждый матч — это опыт.';
+            return `
+                  <div style="text-align:center">
+                    <div style="font-size:12px;color:var(--mut);letter-spacing:1px;text-transform:uppercase;font-weight:700">Винрейт</div>
+                    <div style="font-size:56px;font-weight:900;color:${wrCls};line-height:1;margin:6px 0 10px">${wr.toFixed(2)}%</div>
+                    <div style="display:flex;justify-content:center;gap:18px;flex-wrap:wrap;color:var(--mut)">
+                      <span>Победы: <b style="color:var(--good)">${s.wins || 0}</b></span>
+                      <span>Поражения: <b style="color:var(--bad)">${s.losses || 0}</b></span>
+                    </div>
+                    <div style="margin-top:18px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap">
+                      <span class="wr-chip">KDA <b>${(s.avgKda || 0).toFixed(2)}</b></span>
+                      <span class="wr-chip">K/D/A <b>${(s.avgKills || 0).toFixed(2)} / ${(s.avgDeaths || 0).toFixed(2)} / ${(s.avgAssists || 0).toFixed(2)}</b></span>
+                      <span class="wr-chip">Героев <b>${s.uniqueHeroes || 0}</b></span>
+                    </div>
+                    <div class="wrapped-caption">${verdict}</div>
+                  </div>`;
+        }
+
+        function renderWrappedHero(s) {
+            const heroes = (s.topHeroes || []).filter(h => h.games >= 3);
+            if (!heroes.length) return '<div style="text-align:center;color:var(--mut)">Нет данных по героям</div>';
+            const best = heroes.slice().sort((a, b) => b.winrate - a.winrate)[0];
+            const colors = { str: ['#a93226', '#e74c3c'], agi: ['#1e8449', '#2ecc71'], int: ['#1f618d', '#3498db'], all: ['#6c3483', '#9b59b6'] };
+            const [c1, c2] = colors[(best.primaryAttr || 'all').toLowerCase()] || colors.all;
+            const ini = (best.heroName || '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+            const avatar = `<div style="position:relative;width:140px;height:78px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,${c1},${c2});margin:0 auto;box-shadow:0 8px 22px rgba(0,0,0,.35)">
+                    <span style="position:absolute;inset:0;display:grid;place-items:center;font-size:30px;font-weight:800;color:rgba(255,255,255,.92)">${ini}</span>
+                    <span style="position:absolute;bottom:4px;right:6px;font-size:10px;font-weight:700;color:#fff;background:rgba(0,0,0,.5);padding:1px 6px;border-radius:6px">${(best.primaryAttr || '').toUpperCase()}</span>
+                    ${best.heroImage ? `<img src="${best.heroImage}" alt="${escapeHtml(best.heroName)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()">` : ''}
+                </div>`;
+            const top3 = heroes.slice().sort((a, b) => b.games - a.games).slice(0, 3).map(h => {
+                const wrc = h.winrate >= 50 ? 'var(--good)' : 'var(--bad)';
+                return `<div class="wr-chip">${escapeHtml(h.heroName)} · <b>${h.games}</b> игр · <b style="color:${wrc}">${h.winrate}%</b></div>`;
+            }).join('');
+            const caption = `Твой герой года — <b>${escapeHtml(best.heroName)}</b>. На нём ты отыграл ${best.games} матчей с винрейтом ${best.winrate}%.`;
+            return `
+                  <div style="text-align:center">
+                    <div style="font-size:12px;color:var(--mut);letter-spacing:1px;text-transform:uppercase;font-weight:700">Лучший герой</div>
+                    <div style="margin:12px 0">${avatar}</div>
+                    <div style="font-size:22px;font-weight:900">${escapeHtml(best.heroName)}</div>
+                    <div style="margin-top:6px;font-size:16px;font-weight:800;color:${best.winrate >= 50 ? 'var(--good)' : 'var(--bad)'}">${best.winrate}% WR · ${best.games} игр</div>
+                    <div style="margin-top:18px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap">${top3}</div>
+                    <div class="wrapped-caption">${caption}</div>
+                  </div>`;
+        }
+
+        function renderWrappedTrends(s) {
+            const matches = (trendCache && trendCache.matches) || [];
+            const d = aggregate(matches.slice(0, 25));
+            const caption = `За последние 25 матчей винрейт ${d.winrate}%. Любимая линия — ${d.laneSafe >= d.laneMid && d.laneSafe >= d.laneOff && d.laneSafe >= d.laneSupport ? 'Safe' :
+                    d.laneMid >= d.laneOff && d.laneMid >= d.laneSupport ? 'Mid' :
+                        d.laneOff >= d.laneSupport ? 'Off' : 'Support'
+                }.`;
+            return `
+                  <div>
+                    <div class="trends-stats">
+                      <div class="trend-stat"><div class="trend-stat-label">Показатель побед (25)</div><div class="trend-stat-value">${d.winrate}%</div></div>
+                      <div class="trend-stat"><div class="trend-stat-label">Запись по линии</div><div class="trend-stat-value lane-record"><span class="lp-safe">${d.laneSafe}</span><span class="sep">–</span><span class="lp-mid">${d.laneMid}</span><span class="sep">–</span><span class="lp-off">${d.laneOff}</span><span class="sep">–</span><span class="lp-sup">${d.laneSupport}</span></div></div>
+                      <div class="trend-stat"><div class="trend-stat-label">Обычные (без Turbo)</div><div class="trend-stat-value">${d.normalShare}% <span style="opacity:.5;font-size:12px">(${d.normalMatches})</span></div><div class="trend-stat-sub">WR <b>${d.normalWinrate}%</b></div></div>
+                      <div class="trend-stat"><div class="trend-stat-label">Turbo</div><div class="trend-stat-value">${d.turboShare}% <span style="opacity:.5;font-size:12px">(${d.turboMatches})</span></div><div class="trend-stat-sub">WR <b>${d.turboWinrate}%</b></div></div>
+                    </div>
+                    <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:3px">${d.matches.map(m => `<div class="trend-match ${m.won ? 'win' : 'loss'}" title="${m.won ? 'Победа' : 'Поражение'}"></div>`).join('')}</div>
+                    <div class="wrapped-caption">${caption}</div>
+                  </div>`;
+        }
+
+        function renderWrappedMatches(s) {
+            const matches = ((trendCache && trendCache.matches) || []).slice(0, 10);
+            if (!matches.length) return '<div style="text-align:center;color:var(--mut)">Нет матчей</div>';
+            const rankImg = s.rankIndex > 0 ? `/api/v1/rank-image/${s.rankIndex}` : '';
+            const rows = matches.map(m => {
+                const hero = heroMetaMap[m.heroId] || { name: 'Unknown', icon: '' };
+                return `<div class="match-row ${m.won ? 'win' : 'loss'}">
+                        <div class="match-hero-box">${hero.icon ? `<img src="${hero.icon}" alt="${escapeHtml(hero.name)}" onerror="this.remove()">` : ''}</div>
+                        <span class="match-outcome ${m.won ? 'win' : 'loss'}">${m.won ? 'В' : 'П'}</span>
+                        <span class="match-kda"><span class="mk-k">${m.kills ?? 0}</span><span class="mk-sep">/</span><span class="mk-d">${m.deaths ?? 0}</span><span class="mk-sep">/</span><span class="mk-a">${m.assists ?? 0}</span></span>
+                        <span class="match-name">${escapeHtml(hero.name)}</span>
+                        <span class="match-right">${rankImg ? `<span class="match-rank"><img src="${rankImg}" alt="" onerror="this.remove()"></span>` : ''}<span class="match-meta"><span class="match-duration">${formatDuration(m.duration)}</span><span class="match-ago">${formatAgo(m.startTime)}</span></span></span>
+                    </div>`;
+            }).join('');
+            return `<div><div class="match-list">${rows}</div><div class="wrapped-caption">Каждый матч — это новая глава. Вот последние 10 игр, которые ты провёл.</div></div>`;
+        }
+
+        function renderWrappedRoles(s) {
+            const roles = s.roleShares || [];
+            if (!roles.length) return '<div style="text-align:center;color:var(--mut)">Нет данных по ролям</div>';
+            const topRole = roles.slice().sort((a, b) => b.games - a.games)[0];
+            return `<div>
+                    <div class="match-list">${roles.map(r => {
+                const wrc = r.winrate >= 50 ? 'good' : 'bad';
+                return `<div class="role-block" style="margin-bottom:8px">
+                          <div class="role-row">
+                            <div class="rname">${getRoleIcon(r.role)} ${r.role}</div>
+                            <div class="bar"><i style="width:${r.share}%"></i></div>
+                            <div class="pct"><span class="role-share">${r.share}%</span><span class="role-pct-cap">доля</span><span class="role-pct-sep">·</span><span class="role-wr ${wrc}">${r.winrate}%</span><span class="role-pct-cap">WR</span></div>
+                          </div>
+                        </div>`;
+            }).join('')}</div>
+                    <div class="wrapped-caption">Чаще всего ты играл на <b>${escapeHtml(topRole.role)}</b> — ${topRole.share}% матчей с винрейтом ${topRole.winrate}%.</div>
+                </div>`;
+        }
+
+        function renderWrappedAchievements(s) {
+            const ach = s.achievements || [];
+            if (!ach.length) return '<div style="text-align:center;color:var(--mut)">Достижений пока нет</div>';
+            return `<div>
+                    <div class="ach-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${ach.map(a => `<div class="ach" style="--c:${a.color}"><div class="ic">${a.icon}</div><div class="t">${a.title}</div><div class="d">${a.description}</div></div>`).join('')}</div>
+                    <div class="wrapped-caption">Ты собрал <b>${ach.length}</b> достижений — отличный результат за год!</div>
+                </div>`;
+        }
+
+        function renderWrappedFinal(s) {
+            const wr = s.winrate || 0;
+            const wrCls = wr >= 50 ? 'var(--good)' : 'var(--bad)';
+            return `
+                  <div style="text-align:center">
+                    <img src="${s.avatarUrl || 'https://via.placeholder.com/120'}" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px var(--accent),0 10px 36px rgba(255,77,109,.35)">
+                    <div style="font-size:12px;color:var(--mut);letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-top:14px">Итоги ${s.year}</div>
+                    <div style="font-size:26px;font-weight:900;margin:8px 0 4px">${escapeHtml(s.personaName || 'Unknown')}</div>
+                    <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+                      ${rankBadgeHtml(s)}
+                      <span class="wr-chip">${s.totalMatches || 0} матчей</span>
+                    </div>
+                    <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:8px">
+                      <span class="wr-chip">WR <b style="color:${wrCls}">${wr.toFixed(2)}%</b></span>
+                      <span class="wr-chip">KDA <b>${(s.avgKda || 0).toFixed(2)}</b></span>
+                      <span class="wr-chip">Героев <b>${s.uniqueHeroes || 0}</b></span>
+                    </div>
+                    <div class="wrapped-caption">
+                      Спасибо за этот год в Dota 2! Впереди ещё больше эпичных матчей и новых побед.
+                    </div>
+                    <div class="wrapped-share-row">
+                      <button class="wrapped-share-btn primary" id="wrappedDownloadBtn" type="button">Скачать PNG</button>
+                      <button class="wrapped-share-btn" id="wrappedCopyBtn" type="button">Копировать ссылку</button>
+                    </div>
+                  </div>`;
+        }
+
+        /* ===== Поделиться ===== */
+        async function downloadWrappedPng() {
+            const s = currentStats;
+            if (!s) return;
+
+            const loadImage = (src) => new Promise((resolve, reject) => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => resolve(img);
+                img.onerror = reject;
+                img.src = src;
+            });
+
+            let avatarImg = null;
+            let medalImg = null;
+            let starImg = null;
+            try {
+                if (s.avatarUrl) avatarImg = await loadImage(s.avatarUrl);
+            } catch (e) { }
+            try {
+                if (s.rankIndex && s.rankIndex > 0) {
+                    medalImg = await loadImage(`/api/v1/rank-image/${s.rankIndex}`);
+                    if (!s.isImmortal && s.rankStars >= 1 && s.rankStars <= 5) {
+                        starImg = await loadImage(`/api/v1/rank-star/${s.rankStars}`);
+                    }
+                }
+            } catch (e) { }
+
+            const W = 1200, H = 630;
+            const canvas = document.createElement('canvas');
+            canvas.width = W; canvas.height = H;
+            const ctx = canvas.getContext('2d');
+
+            const bg = ctx.createLinearGradient(0, 0, W, H);
+            bg.addColorStop(0, '#0b0e18');
+            bg.addColorStop(1, '#141a2b');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, W, H);
+
+            const glow = ctx.createRadialGradient(W * 0.8, 0, 0, W * 0.8, 0, 600);
+            glow.addColorStop(0, 'rgba(255,77,109,.25)');
+            glow.addColorStop(1, 'rgba(255,77,109,0)');
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 0, W, H);
+
+            const avatarSize = 96;
+            const avatarX = 60;
+            const avatarY = 64;
+            if (avatarImg) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.clip();
+                ctx.drawImage(avatarImg, avatarX, avatarY, avatarSize, avatarSize);
+                ctx.restore();
+
+                ctx.beginPath();
+                ctx.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2, 0, Math.PI * 2);
+                ctx.strokeStyle = '#ff4d6d';
+                ctx.lineWidth = 4;
+                ctx.stroke();
+            }
+
+            const textX = avatarImg ? avatarX + avatarSize + 24 : 60;
+            ctx.fillStyle = '#eef1f8';
+            ctx.font = '900 44px Segoe UI, sans-serif';
+            ctx.fillText('Dota 2 — Итоги года', textX, 100);
+            ctx.fillStyle = 'rgba(238,241,248,.6)';
+            ctx.font = '600 22px Segoe UI, sans-serif';
+            ctx.fillText(`${s.year} · ${s.rankName || 'Unranked'}`, textX, 136);
+
+            if (medalImg) {
+                const size = 120;
+                const x = W - size - 60;
+                const y = 40;
+                ctx.drawImage(medalImg, x, y, size, size);
+                if (starImg) {
+                    const sSize = 60;
+                    ctx.drawImage(starImg, x + size / 2 - sSize / 2, y + size - sSize / 2, sSize, sSize);
+                }
+                ctx.fillStyle = 'rgba(238,241,248,.6)';
+                ctx.font = '600 18px Segoe UI, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(s.rankName || '', x + size / 2, y + size + 26);
+                ctx.textAlign = 'left';
+            }
+
+            ctx.fillStyle = '#eef1f8';
+            ctx.font = '900 56px Segoe UI, sans-serif';
+            ctx.fillText(s.personaName || 'Unknown', 60, 240);
+
+            const wr = s.winrate || 0;
+            const wrColor = wr >= 50 ? '#34d399' : '#ff4d6d';
+
+            const blocks = [
+                { label: 'винрейт', value: `${wr.toFixed(2)}%`, color: wrColor, x: 60 },
+                { label: 'KDA', value: `${(s.avgKda || 0).toFixed(2)}`, color: '#eef1f8', x: 380 },
+                { label: 'матчей', value: `${s.totalMatches || 0}`, color: '#eef1f8', x: 620 },
+                { label: 'героев', value: `${s.uniqueHeroes || 0}`, color: '#eef1f8', x: 840 }
+            ];
+
+            const valueFont = '900 56px Segoe UI, sans-serif';
+            const labelFont = '600 22px Segoe UI, sans-serif';
+            blocks.forEach((b, i) => {
+                ctx.fillStyle = b.color;
+                ctx.font = i === 0 ? '900 72px Segoe UI, sans-serif' : valueFont;
+                ctx.fillText(b.value, b.x, 360);
+                ctx.fillStyle = 'rgba(238,241,248,.6)';
+                ctx.font = labelFont;
+                ctx.fillText(b.label, b.x, 398);
+            });
+
+            const best = (s.topHeroes || []).filter(h => h.games >= 3).sort((a, b) => b.winrate - a.winrate)[0];
+            if (best) {
+                ctx.fillStyle = 'rgba(238,241,248,.6)';
+                ctx.font = '600 20px Segoe UI, sans-serif';
+                ctx.fillText('Лучший герой', 60, 480);
+                ctx.fillStyle = '#eef1f8';
+                ctx.font = '900 36px Segoe UI, sans-serif';
+                ctx.fillText(`${best.heroName} · ${best.winrate}% WR`, 60, 522);
+            }
+
+            ctx.fillStyle = 'rgba(238,241,248,.4)';
+            ctx.font = '600 18px Segoe UI, sans-serif';
+            ctx.fillText('dotayearstat.onrender.com', 60, 590);
+
+            try {
+                const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+                if (!blob) throw new Error('toBlob failed');
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `dota-wrapped-${s.year}.png`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 2000);
+                wrappedToast('PNG сохранён');
+            } catch (e) {
+                wrappedToast('Не удалось сохранить PNG');
+            }
+        }
+
+        async function copyWrappedLink() {
+            const url = window.location.href;
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(url);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = url;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    ta.remove();
+                }
+                wrappedToast('Ссылка скопирована');
+            } catch (e) {
+                wrappedToast('Не удалось скопировать');
+            }
+        }
+
+        document.getElementById('wrappedBody').addEventListener('click', (e) => {
+            if (e.target.closest('#wrappedDownloadBtn')) downloadWrappedPng();
+            if (e.target.closest('#wrappedCopyBtn')) copyWrappedLink();
+        });
     </script>
 </body>
 </html>
